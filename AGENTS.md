@@ -1,7 +1,7 @@
 # AGENTS.md - Directives per a l'agent de desenvolupament
 
 ## Entorn i stack
-- Desenvolupament docent amb OpenCode i BigPickle dins del contenidor.
+- Desenvolupament iniciat amb OpenCode/BigPickle i continuat amb Codex per petició de l'equip en esgotar el pla gratuït.
 - Python 3.11+, Flask, HTML5 Canvas i JavaScript sense frameworks.
 - Estat en memòria al servidor, aïllat per sessió; sense base de dades.
 - Dependències autoritzades: les de requirements.txt i biblioteca estàndard.
@@ -27,14 +27,14 @@
 ## Fonts de veritat i gestió de tasques
 1. Llegir AGENTS.md, SPECIFICATIONS.md i TASKS.md abans de començar.
 2. Identificar la primera tasca pendent amb dependències completades.
-3. Marcar-la [/] i executar únicament aquesta tasca durant el torn.
+3. Marcar-la [/] i executar únicament aquesta tasca abans de verificar-la i registrar-la.
 4. Escriure primer les proves dels criteris aplicables i després implementar.
 5. Executar increments 1, 2 i 3 en ordre; no anticipar funcions de versions posteriors.
 6. Verificar requisits i escenaris associats, més les regressions aplicables.
 7. Les proves han d'emprar baralles i sessions controlades, sense alterar dades reals.
 8. Registrar comandes i resultats reals a TASKS.md; distingir pytest de comprovació manual.
 9. Marcar [x] només després d'implementar i verificar; si no, conservar [/] i explicar el bloqueig.
-10. Mostrar canvis i evidències. Aturar-se abans de la tasca següent i esperar la revisió humana.
+10. Registrar un commit i push per tasca verificada, amb missatge descriptiu sense prefix. L'equip autoritza continuar amb la següent tasca; aturar-se si hi ha un bloqueig real.
 
 ## Límits
 - No modificar SPECIFICATIONS.md ni AGENTS.md per fer encaixar el codi sense petició explícita.

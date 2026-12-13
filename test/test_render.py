@@ -31,6 +31,13 @@ def test_els_moduls_de_transport_i_joc_es_serveixen(client):
         assert resposta.get_data(as_text=True).strip()
 
 
+def test_la_pagina_declara_una_icona_local_sense_demanar_favicon_ico(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert 'rel="icon"' in html
+    assert "data:image/svg+xml" in html
+
+
 def test_la_interficie_inclou_regions_amb_etiquetes_i_aria_live(client):
     html = client.get("/").get_data(as_text=True)
 

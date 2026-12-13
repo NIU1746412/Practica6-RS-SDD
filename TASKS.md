@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b i 1.7c
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c i 1.8
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -74,7 +74,7 @@ s'han implementat i verificat amb pytest; la resta de tasques continuen pendents
   Requisits: RNF-05, RNF-06. Escenari: GS-17. Dependència: 1.7b.
   Verificació: comprovació manual de mides, focus i absència de filtració textual.
 
-- [ ] **1.8 - Regles consultables.** Crear panell de regles v1 amb obrir/tancar,
+- [x] **1.8 - Regles consultables.** Crear panell de regles v1 amb obrir/tancar,
   focus accessible i sense mutació del joc. Reflectir baralla, asos i crupier.
   Requisits: RF-12, RNF-06. Escenaris: GS-07 (regles), GS-17.
   Dependència: 1.7c. Verificació: prova de contingut i comprovació manual de l'estat.
@@ -396,3 +396,33 @@ Limitacions o incidencies pendents: la validacio visual i d'accessibilitat al na
 ### Validacio de Codex - tasca 1.7c
 
 Playwright extern i Chrome a 390x844 i 1280x720. ScrollWidth igual a viewport (390 i 1280); cartes i punts llegibles, sense solapaments; resum amb valors i pals visibles i una carta oculta. Tab mostra focus de 3px i el resultat es publica amb aria-live polite. Ronda completada per botons sense errors JavaScript. Captures fora del repositori. Retirades tres proves que nomes buscaven cadenes de funcions/propietats al JS/CSS: no demostraven comportament. Conservada prova del contracte HTML accessible. Suite final despres de la revisio: python -m pytest test -q -> 87 passed in 1.57s; git diff --check net.
+
+### Tasca 1.8
+
+```text
+Tasca: 1.8 - Regles consultables
+Fitxers i comportament modificats: src/templates/index.html (dialog natiu id=dialeg-regles amb aria-labelledby=titol-regles, seccions Objectiu, Baralla, Valor de les cartes, El teu torn, El crupier i Resultat, i boto Tancar; boto-regles amb aria-controls=dialeg-regles i aria-expanded); src/static/joc.js (obrir_regles amb showModal i fallback a l'atribut open, tancar_regles, cancel/Escape amb preventDefault, event close que restableix aria-expanded i retorna el focus al boto obridor; cap crida a l'API ni mutacio de l'estat); src/static/estil.css (estil del dialog, backdrop, titols i boto); test/test_regles.py (3 proves de contingut, accessibilitat i absencia de termes de v2).
+Requisits i escenaris verificats: RF-12 (obrir i tancar Regles sense alterar la ronda; el contingut descriu les regles vigents de v1: objectiu, baralla nova de 52 cartes cada ronda, valors del 2 al 10, figures a 10 i as 1 o 11, demanar i plantar-se, crupier S17 amb 17 suau inclos, derrota per exces de 21, comparacio de punts i empat) i RNF-06 (boto HTML amb etiqueta, focus visible heretat, aria-expanded i aria-controls, focus inicial al boto Tancar i retorn al boto obridor; el dialog natiu conté el focus). GS-07 (consultar regles sense canvis) i GS-17 (acces per teclat i focus) coberts pel contracte; no s'anuncien apostes, pagament 3:2 ni naturals, encara inexistents a v1.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_regles.py -q -> 3 passed in 0.35s, 0 errors. python -m pytest test -q -> 90 passed in 1.25s, 0 errors. git diff --check -> sense eixides (codi 0).
+Comprovacions manuals i resultat: no s'ha pogut executar el navegador dins del contenidor (sense navegador, node, Playwright ni motor JavaScript). L'obertura/tancament, Escape, captura i retorn del focus i l'absencia de peticions API queden delegats al Playwright extern de Codex; no s'han inventat captures ni resultats. Les proves automatices verifiquen el contingut del dialog i el contracte d'accessibilitat servit per Flask, no el comportament del DOM en execucio.
+Limitacions o incidences pendents: la comprovacio visual i d'accessibilitat al navegador queda pendent del Playwright de Codex. Sense commit ni push per instruccio.
+```
+
+### Smoke de Codex - tasca 1.8
+
+La primera comprovacio de Codex va obrir el dialeg, pero Tab va deixar el focus fora de la pagina i la comprovacio es va interrompre abans de validar Escape i retorn. Detectat tambe el favicon absent. No es dona aquest primer smoke per superat; la correccio i la repeticcio verificada consten a continuacio.
+
+### Correccio de la tasca 1.8 - gestio de Tab i favicon
+
+```text
+Tasca: 1.8 - Correccio del focus amb Tab al dialeg de regles i favicon local
+Fitxers i comportament modificats: src/static/joc.js (listener keydown al dialeg i helper obtenir_controls_focusables; Tab i Shift+Tab es gestionen explicitament amb preventDefault i es mou el focus entre els controls focusables del dialeg, amb un unic boto sempre al de Tancar; Escape es manté pel event cancel i el tancament retorna el focus a boto-regles; cap crida a l'API ni mutacio de l'estat); src/templates/index.html (link rel=icon amb data URI SVG local al head perque el navegador no demani /favicon.ico); test/test_render.py (prova del contracte HTML servit que declara la icona, sense cap prova que nomes busqui noms o cadenes dins del JS).
+Requisits i escenaris verificats: RF-12 (obrir/tancar Regles sense alterar la ronda) i RNF-06 (focus accessible i focus visible), GS-07 i GS-17. La correccio evita que Tab tregui el focus de la pagina i permet que locator(':focus') trobi el boto de Tancar abans d'Escape; el comportament de teclat nomes es pot comprovar amb navegador i queda pendent de la repeticio de QA de Codex.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test -q -> 91 passed in 1.70s, 0 errors (abans de la correccio, 90 passed in 1.26s). git diff --check -> sense eixides (codi 0). No s'ha executat cap navegador dins del contenidor (sense navegador, node, Playwright ni motor JavaScript).
+Comprovacions manuals i resultat: no s'ha pogut fer cap comprovacio amb navegador dins del contenidor. Codex repetira el QA amb Playwright/Chrome per confirmar que Tab/Shift+Tab mantenen el focus dins del dialeg, que Escape tanca i retorna a boto-regles, que no hi ha peticions API i que /favicon.ico ja no retorna 404. No s'inventen captures ni resultats de navegador.
+Limitacions o incidences pendents: la verificacio real de focus i del favicon al navegador queda delegada a Codex. Sense commit ni push per instruccio; no s'anticipa la tasca 1.9 ni funcions posteriors.
+```
+
+### Repeticio verificada de Codex - tasca 1.8
+
+Playwright/Chrome a 1280x720 i 390x844: Tab i Shift+Tab mantenen boto-tancar-regles; Escape tanca i retorna el focus a boto-regles; Tancar funciona en mobil. Zero peticions API del panell, JSON de partida identic abans/despres, consola sense errors i cap recurs amb resposta 404. Captura fora del repositori. Correccio de focus validada i suite de 91 proves passada.

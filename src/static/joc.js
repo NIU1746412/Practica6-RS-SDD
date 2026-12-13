@@ -29,6 +29,9 @@ const boto_repartir = document.getElementById("boto-repartir");
 const boto_demanar = document.getElementById("boto-demanar");
 const boto_plantar = document.getElementById("boto-plantar");
 const boto_nova_ronda = document.getElementById("boto-nova-ronda");
+const boto_regles = document.getElementById("boto-regles");
+const dialeg_regles = document.getElementById("dialeg-regles");
+const boto_tancar_regles = document.getElementById("boto-tancar-regles");
 const resum = document.getElementById("resum");
 const resultat = document.getElementById("resultat");
 const error = document.getElementById("error");
@@ -41,7 +44,99 @@ function iniciar() {
   boto_demanar.addEventListener("click", () => executar_mutacio(demanar_carta));
   boto_plantar.addEventListener("click", () => executar_mutacio(plantar_jugador));
   boto_nova_ronda.addEventListener("click", () => executar_mutacio(nova_ronda));
+  boto_regles.addEventListener("click", obrir_regles);
+  boto_tancar_regles.addEventListener("click", tancar_regles);
+  dialeg_regles.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    tancar_regles();
+  });
+  dialeg_regles.addEventListener("close", sincronitzar_regles_tancades);
+  dialeg_regles.addEventListener("keydown", gestionar_tecles_regles);
   carregar_inicial();
+}
+
+function obrir_regles() {
+  if (!dialeg_regles || dialeg_regles.open) {
+    return;
+  }
+
+  boto_regles.setAttribute("aria-expanded", "true");
+
+  if (typeof dialeg_regles.showModal === "function") {
+    dialeg_regles.showModal();
+  } else {
+    dialeg_regles.setAttribute("open", "");
+  }
+
+  boto_tancar_regles.focus();
+}
+
+function tancar_regles() {
+  if (!dialeg_regles || !dialeg_regles.open) {
+    return;
+  }
+
+  if (typeof dialeg_regles.close === "function") {
+    dialeg_regles.close();
+  } else {
+    dialeg_regles.removeAttribute("open");
+    sincronitzar_regles_tancades();
+  }
+}
+
+const SELECTOR_FOCUSABLES =
+  'a[href], area[href], button:not([disabled]), ' +
+  'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), ' +
+  'iframe, object, embed, [contenteditable="true"], ' +
+  '[tabindex]:not([tabindex="-1"])';
+
+function obtenir_controls_focusables(contenidor) {
+  return Array.from(contenidor.querySelectorAll(SELECTOR_FOCUSABLES)).filter(
+    (element) => {
+      if (element.hidden || element.getAttribute("aria-hidden") === "true") {
+        return false;
+      }
+      return element.getClientRects().length > 0;
+    }
+  );
+}
+
+function gestionar_tecles_regles(event) {
+  if (event.key !== "Tab" || !dialeg_regles.open) {
+    return;
+  }
+
+  const controls = obtenir_controls_focusables(dialeg_regles);
+  event.preventDefault();
+
+  if (controls.length === 0) {
+    return;
+  }
+
+  if (controls.length === 1) {
+    controls[0].focus();
+    return;
+  }
+
+  const index = controls.indexOf(document.activeElement);
+
+  if (event.shiftKey) {
+    const anterior =
+      index <= 0 ? controls[controls.length - 1] : controls[index - 1];
+    anterior.focus();
+    return;
+  }
+
+  const seguent =
+    index === -1 || index === controls.length - 1
+      ? controls[0]
+      : controls[index + 1];
+  seguent.focus();
+}
+
+function sincronitzar_regles_tancades() {
+  boto_regles.setAttribute("aria-expanded", "false");
+  boto_regles.focus();
 }
 
 async function carregar_inicial() {

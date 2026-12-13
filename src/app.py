@@ -102,6 +102,10 @@ def create_app(baralla_factory=None):
     def nova_ronda():
         return executar_accio(_accio_nova_ronda)
 
+    @app.post("/api/reiniciar")
+    def reiniciar_sessio():
+        return executar_accio(_accio_reiniciar)
+
     return app
 
 
@@ -154,6 +158,16 @@ def _accio_nova_ronda(sessio):
     if sessio.ronda is None or sessio.ronda.estat != "RESOLTA":
         return False
     sessio.ronda = None
+    return True
+
+
+def _accio_reiniciar(sessio):
+    if sessio.ronda is not None and sessio.ronda.estat != "RESOLTA":
+        return False
+    sessio.ronda = None
+    sessio.saldo_meitats = 2000
+    sessio.estadistiques = Estadistiques()
+    sessio.historial = []
     return True
 
 

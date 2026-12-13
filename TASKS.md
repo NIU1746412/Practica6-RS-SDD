@@ -117,7 +117,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Requisit: RF-20. Escenaris: GS-13 (historial), GS-12 (unicitat).
   Dependència: 2.3. Verificació: pytest de camps, ordre, saldo i no duplicació.
 
-- [ ] **2.5 - Reinici i saldo insuficient al servidor.** Implementar
+- [x] **2.5 - Reinici i saldo insuficient al servidor.** Implementar
   /api/reiniciar, revisió creixent i bloqueig en ronda activa; provar saldo
   insuficient i imports límit sense alterar els resultats anteriors.
   Requisits: RF-21, RF-23, RF-13.
@@ -476,3 +476,9 @@ Limitacions o incidències pendents: no hi ha navegador dins del contenidor; la 
 RF-20, GS-13 i GS-12: historial complet ordenat de mes recent a mes antic, imports en mitges fitxes, naturalesa de la ma, punts finals i saldo resultant. Només s'afegeix en liquidar una ronda i es conserva en consultar/preparar la seguent; una peticio repetida no duplica entrades. Proves de sequencia amb aposta senar i aillament entre clients. Contractes anteriors ampliats amb historial.
 
 Verificacio real: python -m pytest test -q -> 148 passed in 1.66s. git diff --check sense errors.
+
+### Tasca 2.5 - continuacio amb Codex
+
+RF-21/RF-23/RF-13, GS-14 i GS-15: endpoint de reinici reutilitzant validacio i bloqueig de sessio. Restableix saldo, estadistiques i historial, conserva identificador i incrementa revisio; rebutja ronda activa i revisions antigues. Proves amb saldo 0, 9.5 i 10 fitxes. Contracte de rutes de la prova historica ampliat per v2. La confirmacio de la UI es desenvolupa a 2.6c.
+
+Verificacio real: python -m pytest test -q -> 152 passed in 1.77s. git diff --check sense errors.

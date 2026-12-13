@@ -71,7 +71,7 @@ def test_la_ronda_en_curs_tambe_respecta_el_contracte_actual():
 def test_no_existeix_cap_endpoint_de_reinici_encara(app):
     rutes = {regla.rule for regla in app.url_map.iter_rules()}
 
-    assert "/api/reiniciar" not in rutes
+    assert "/api/reiniciar" in rutes
 
 
 def test_model_4_3_recorre_el_cicle_public_de_la_ronda():

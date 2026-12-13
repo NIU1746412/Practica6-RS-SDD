@@ -237,7 +237,7 @@ saldos, cartes ni les regles anteriors.
   Verificació: pytest existent i comprovació manual a 1280x720 i 390x844 amb
   0, 1 i 2 bots.
 
-- [ ] **3.8b - Control de taula, resum textual i regles v3.** Afegir el control
+- [x] **3.8b - Control de taula, resum textual i regles v3.** Afegir el control
   de nombre de bots a `src/static/joc.js`, deshabilitat fora de PREPARADA i
   durant una espera HTTP, incloure els seients al resum textual amb aria-live
   i actualitzar el panell Regles amb personalitats, ordre de torns i
@@ -560,3 +560,9 @@ Verificacio real: python -m pytest test -q -> 204 passed in 2.28s. git diff --ch
 RF-36/RNF-01/05, GS-26. Canvas amb seients per crupier, bots i huma; mostra nom, personalitat, punts, cartes publiques, aposta fixa/activa, saldo i resultat o retirada. Layout desktop amb bots en columnes i mobil amb files llegibles. Zero bots conserva el dibuix v2. Playwright real a1280x720/390x844 amb2bots: cap errorJS, scrollWidth390 i captura amb natural del crupier, derrotaPRUDENT i empatnaturalAGRESSIU coherents amb API. Captures fora del repositori. Resum textual i selector es completen a3.8b.
 
 Verificacio real: python -m pytest test -q -> 204 passed in 2.08s. git diff --check sense errors.
+
+### Tasca 3.8b - continuacio amb Codex
+
+RF-12/28/38 i RNF-06, GS-21/26/29. Selector0/1/2 amb configuracio perAPI, bloquejat fora de PREPARADA o durant peticio; resum aria-live amb cartes publiques, personalitats, saldos, resultats i comptadors. Regles condicionals v3 i tractament correcte de naturals amb altres mans pendents. Playwright real: activar2, jugar ambP, una jugada perbot, desactivar/reactivar conserva comptadors, Reglesv3 visibles i resumAGRESSIU, mobil390senseoverflow i zeroerrorsJS.
+
+Verificacio real: python -m pytest test -q -> 204 passed in 2.19s. git diff --check sense errors.

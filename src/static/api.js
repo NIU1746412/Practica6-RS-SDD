@@ -97,3 +97,7 @@ export function nova_ronda(revisio) {
 export function reiniciar_sessio(revisio) {
   return enviar_accio("/api/reiniciar", revisio);
 }
+
+export function configurar_taula(revisio, bots) {
+  return enviar_accio("/api/taula", revisio, { bots });
+}

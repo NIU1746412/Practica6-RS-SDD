@@ -5,6 +5,7 @@ import {
   nova_ronda,
   plantar_jugador,
   reiniciar_sessio,
+  configurar_taula,
 } from "./api.js";
 import { renderitzar } from "./render.js";
 import { fitxes } from "./presentacio.js";
@@ -42,11 +43,16 @@ const aposta = document.getElementById("aposta");
 const controls_aposta = document.getElementById("controls-aposta");
 const boto_reiniciar = document.getElementById("boto-reiniciar");
 const dialeg_reiniciar = document.getElementById("dialeg-reiniciar");
+const nombre_bots = document.getElementById("nombre-bots");
 
 let estat_actual = null;
 let ocupat = false;
 
 function iniciar() {
+  nombre_bots.addEventListener("change", () => {
+    const nombre = Number(nombre_bots.value);
+    executar_mutacio((revisio) => configurar_taula(revisio, nombre));
+  });
   document.addEventListener("keydown", gestionar_dreceres);
   boto_repartir.addEventListener("click", () =>
     executar_mutacio((revisio) => iniciar_ronda(revisio, llegir_aposta())));
@@ -221,6 +227,7 @@ function aplicar_estat(dades) {
   estat_actual = dades;
   renderitzar(dades);
   actualitzar_resum(dades);
+  actualitzar_bots(dades);
   actualitzar_resultat(dades);
   actualitzar_saldo(dades);
   actualitzar_panells(dades);
@@ -303,6 +310,8 @@ function actualitzar_controls() {
 
   const proposta = llegir_aposta();
   const saldo = estat_actual?.saldo_meitats ?? 0;
+  nombre_bots.disabled = ocupat || estat !== "PREPARADA";
+  nombre_bots.value = String(estat_actual?.bots?.length ?? 0);
   boto_reiniciar.disabled = ocupat || !estat || estat === "TORN_JUGADOR";
   boto_repartir.disabled = ocupat || estat !== "PREPARADA" ||
     !Number.isSafeInteger(proposta) || proposta < 10 || proposta * 2 > saldo;
@@ -351,6 +360,24 @@ function actualitzar_panells(dades) {
       `Saldo ${fitxes(ronda.saldo_final_meitats)}`;
     return fila;
   }));
+}
+
+function actualitzar_bots(dades) {
+  const bots = dades.bots || [];
+  document.getElementById("regles-bots").hidden = bots.length === 0;
+  document.getElementById("regla-naturals").textContent = bots.length
+    ? "El natural del crupier resol en repartir. Si tu tens natural, els bots juguen automàticament; un natural de bot no atura el teu torn."
+    : "Amb algun natural la ronda es resol en repartir.";
+  const estats = { ESPERANT: "esperant ronda", RETIRAT: "retirat", EN_JOC: "en joc",
+    PLANTAT: "plantat", PASSAT: "s'ha passat", RESOLT: "ronda acabada" };
+  bots.forEach((bot) => {
+    const resultat = bot.resultat ? TEXT_RESULTAT[bot.resultat.tipus] : estats[bot.estat];
+    const c = bot.comptadors;
+    resum.textContent += ` ${bot.nom}, ${bot.personalitat}: ${bot.punts} punts amb ` +
+      `${descriure_ma(bot.cartes)}; aposta ${fitxes(bot.aposta_meitats)}, saldo ` +
+      `${fitxes(bot.saldo_meitats)}; ${resultat}. Jugades ${c.jugades}, ` +
+      `victòries ${c.victories}, derrotes ${c.derrotes}, empats ${c.empats}.`;
+  });
 }
 
 async function executar_mutacio(operacio) {

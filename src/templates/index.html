@@ -18,13 +18,23 @@
             <div>Aposta activa<strong id="aposta-activa">0</strong></div>
         </section>
 
+        <p class="configuracio-taula">
+            <label for="nombre-bots">Jugadors automàtics a la taula</label>
+            <select id="nombre-bots" aria-describedby="ajuda-bots">
+                <option value="0">0 · Jugar sol</option>
+                <option value="1">1 · PRUDENT</option>
+                <option value="2">2 · PRUDENT i AGRESSIU</option>
+            </select>
+            <small id="ajuda-bots">Canvia els seients abans de repartir. Cada bot té saldo propi.</small>
+        </p>
+
         <canvas id="taula" width="960" height="540"
                 aria-label="Taula de blackjack" aria-describedby="resum"
                 role="img">
             El teu navegador no pot mostrar el Canvas de la taula.
         </canvas>
 
-        <p id="resum">Taula preparada. Encara no s'ha repartit cap carta.</p>
+        <p id="resum" aria-live="polite" aria-atomic="true">Taula preparada. Encara no s'ha repartit cap carta.</p>
         <p id="resultat" aria-live="polite" aria-atomic="true"></p>
         <p id="error" role="status"></p>
 
@@ -128,11 +138,27 @@
                     i l'aposta mínima és de 10. Només es cobra en repartir.</p>
                 <p>Un natural són dues cartes inicials: as i 10, J, Q o K.
                     Un natural guanya qualsevol mà sense natural; dos naturals
-                    empaten. Amb algun natural la ronda es resol en repartir.</p>
+                    empaten. <span id="regla-naturals">Amb algun natural la ronda es resol en repartir.</span></p>
                 <p>Victòria ordinària: retorn brut de 2 vegades l'aposta.
                     Natural guanyador: pagament 3:2, retorn brut de 2,5 vegades.
                     Empat: es retorna l'aposta. Derrota: retorn 0.
                     El benefici net és el retorn brut menys l'aposta.</p>
+            </section>
+            <section id="regles-bots" hidden>
+                <h3>Jugadors automàtics</h3>
+                <p>Els bots ocupen altres seients: tu continues jugant la teva mà.
+                    Cada bot comença amb 1.000 fitxes. PRUDENT aposta sempre 10;
+                    AGRESSIU aposta sempre 50. Els saldos i comptadors són independents.</p>
+                <p>PRUDENT demana amb mà suau fins a 17 inclòs i amb mà dura
+                    de menys de 15. AGRESSIU demana amb mà suau fins a 18 inclòs;
+                    amb mà dura, menys de 17 si el crupier mostra 2–6,
+                    o menys de 19 si mostra 7–10, figura o as. Mai demanen amb 21.</p>
+                <p>Torns: tu, bots per seient i crupier. La baralla és compartida.
+                    Els bots només decideixen amb la seva mà i la carta visible.
+                    El crupier només roba si queda una mà sense natural ni excés.</p>
+                <p>Un bot sense saldo per a l'aposta fixa es retira i no rep cartes.
+                    Desactivar i reactivar conserva les dades. Reiniciar restableix
+                    tots els bots, també els amagats, i conserva el nombre de seients.</p>
             </section>
             <button type="button" id="boto-tancar-regles">Tancar</button>
         </dialog>

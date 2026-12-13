@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c i 1.8
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8 i 1.9
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -79,7 +79,7 @@ s'han implementat i verificat amb pytest; la resta de tasques continuen pendents
   Requisits: RF-12, RNF-06. Escenaris: GS-07 (regles), GS-17.
   Dependència: 1.7c. Verificació: prova de contingut i comprovació manual de l'estat.
 
-- [ ] **1.9 - Validació de v1.0.** Executar `python -m pytest test -q`, jugar
+- [x] **1.9 - Validació de v1.0.** Executar `python -m pytest test -q`, jugar
   rondes completes, verificar models Mermaid respecte del motor i registrar
   els resultats. Confirmar que no s'han afegit funcions de v2 anticipadament.
   Requisits: RF-01 a RF-13, RNF-01 a RNF-07 aplicables.
@@ -426,3 +426,14 @@ Limitacions o incidences pendents: la verificacio real de focus i del favicon al
 ### Repeticio verificada de Codex - tasca 1.8
 
 Playwright/Chrome a 1280x720 i 390x844: Tab i Shift+Tab mantenen boto-tancar-regles; Escape tanca i retorna el focus a boto-regles; Tancar funciona en mobil. Zero peticions API del panell, JSON de partida identic abans/despres, consola sense errors i cap recurs amb resposta 404. Captura fora del repositori. Correccio de focus validada i suite de 91 proves passada.
+
+### Tasca 1.9
+
+```text
+Tasca: 1.9 - Validacio de v1.0
+Fitxers i comportament modificats: test/test_validacio_v1.py (7 proves noves de validacio de v1: contracte public v1 exacte, absencia de camps i endpoint de v2, cicle d'estats public del model 4.3 i 21 inicial no natural); TASKS.md (resum inicial i registre d'aquesta tasca). Cap canvi de produccio: el motor i les rutes ja complien v1.
+Requisits i escenaris verificats: RF-01 a RF-13 i RNF-01 a RNF-07 aplicables. Es verifica que la vista publica nomes conte els sis camps de v1 (estat, revisio, jugador, crupier, resultat, cartes_restants) i cap camp de v2 (saldo_meitats, aposta_meitats, estadistiques, historial, bots), que no existeix POST /api/reiniciar, i que les accions de tancament es rebutgen amb 409 a PREPARADA. Model 4.3: PREPARADA -> TORN_JUGADOR (ronda) -> TORN_JUGADOR (demanar <21) -> RESOLTA (plantar) -> PREPARADA (nova-ronda), amb una revisio mes per mutacio i GET estable. Regla v1 de 21: una ma A,K queda TORN_JUGADOR, no es pot demanar (409) i en plantar-se resol per comparacio (victoria 21 vs 18) sense cap motiu natural. Els models 4.1 (crupier S17), 4.2 (flowchart de resolucio) i 4.4 (model conceptual) queden coberts per test_torn_automatic.py, test_accions.py i test_ronda.py; GS-01 a GS-09, GS-17 i GS-18 en v1.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_validacio_v1.py -q -> 7 passed in 0.13s, 0 errors. python -m pytest test -q -> 98 passed in 0.52s, 0 errors. No s'ha executat git diff --check perque el directori no es un repositori Git; no s'inventa cap resultat de Git.
+Comprovacions manuals i resultat: arrencada real amb python -m flask --app src.app run --host 127.0.0.1 --port 5000 i ronda completa per HTTP amb curl i cookiejar: GET / -> 200; GET /api/estat -> 200 PREPARADA revisio 0; POST /api/ronda -> 200 TORN_JUGADOR revisio 1 (jugador 14, crupier visible 2 amb 1 oculta, 48 cartes restants); POST /api/plantar -> 200 RESOLTA revisio 2 (crupier 21, derrota per comparacio, 46 restants); POST /api/nova-ronda -> 200 PREPARADA revisio 3; POST /api/reiniciar -> 404. Proces aturat despres de la comprovacio. Cap camp de v2 al JSON real.
+Limitacions o incidencies pendents: no hi ha navegador dins del contenidor, aixi que la revisio visual del Canvas, el teclat i l'accessibilitat al navegador no es poden verificar aqui i queden delegades al Playwright extern de Codex, com a les tasques 1.7c i 1.8. Sense commit ni push per instruccio; no s'anticipa la tasca 2.1 ni funcions de v2.
+```

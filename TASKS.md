@@ -202,7 +202,7 @@ saldos, cartes ni les regles anteriors.
   passat o plantat amb bot passat o plantat, totes les branques de naturals
   i regressió de GS-04 i GS-06 amb 0 bots.
 
-- [ ] **3.5 - Liquidació i comptadors dels bots.** Liquidar cada seient una
+- [x] **3.5 - Liquidació i comptadors dels bots.** Liquidar cada seient una
   sola vegada amb el retorn brut de la secció 2, naturals inclosos, i
   actualitzar els seus comptadors. Liquidar tota la taula atòmicament, amb
   imports independents; registrar a l'historial humà els punts finals del
@@ -536,3 +536,9 @@ Verificacio real: python -m pytest test -q -> 174 passed in 1.82s. git diff --ch
 RF-33/34 i RF-17 ampliat; GS-24/27/28. Crupier juga nomes si queda ma sense natural ni exces pendent de comparacio. Natural huma executa bots dins inici, natural del crupier talla torns, tots naturals eviten robatoris i natural exclusiu del bot espera el torn huma. Comparador pur compartit. Proves de les quatre combinacions d exces, prefixGS24 i tots els casos naturalsGS28; regressions v2 sense bots preservades.
 
 Verificacio real: python -m pytest test -q -> 183 passed in 1.77s. git diff --check sense errors.
+
+### Tasca 3.5 - continuacio amb Codex
+
+RF-35/RNF-07, GS-24/25/28/30. Retorn brut compartit entre huma i bots; liquidacio global sota bloqueig i flag unic. Cada bot actualitza nomes saldo i comptadors propis, retirats no compten, Nova ronda buida mans conservant dades. Historial huma registra punts finals del crupier. Proves dels quatre pagamentsGS25 i cinc taulesGS28, natural huma/bot/crupier, empat i huma passat; repetir peticio no torna a liquidar.
+
+Verificacio real: python -m pytest test -q -> 192 passed in 1.98s. git diff --check sense errors.

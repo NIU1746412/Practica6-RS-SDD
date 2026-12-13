@@ -159,6 +159,8 @@ def _accio_nova_ronda(sessio):
     if sessio.ronda is None or sessio.ronda.estat != "RESOLTA":
         return False
     sessio.ronda = None
+    for bot in sessio.bots.values():
+        bot.preparar()
     return True
 
 
@@ -182,6 +184,8 @@ def _liquidar_ronda(sessio):
     sessio.estadistiques.registrar(
         ronda.resultat, es_natural(ronda.jugador)
     )
+    for bot in ronda.participants_bot:
+        bot.liquidar(ronda.crupier)
     sessio.historial.insert(0, {
         "numero": sessio.estadistiques.jugades,
         "punts_jugador": ronda.punts_jugador(),

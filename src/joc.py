@@ -121,6 +121,14 @@ def comparar_mans(jugador, crupier):
     return {"tipus": tipus, "motiu": "comparacio"}
 
 
+def retorn_brut_meitats(resultat, aposta):
+    if resultat is None or resultat["tipus"] == "derrota":
+        return 0
+    if resultat["tipus"] == "empat":
+        return aposta
+    return aposta * 5 // 2 if resultat["motiu"] == "natural" else aposta * 2
+
+
 class Bot:
     def __init__(self, seient):
         if seient not in (1, 2):
@@ -161,6 +169,16 @@ class Bot:
         while ha_de_demanar(self.personalitat, self.cartes, visible):
             self.cartes.append(baralla.extreure())
         self.estat = "PASSAT" if calcular_punts(self.cartes) > 21 else "PLANTAT"
+
+    def liquidar(self, crupier):
+        if not self.aposta_meitats or self.estat == "RESOLT":
+            return
+        self.resultat = comparar_mans(self.cartes, crupier)
+        self.saldo_meitats += retorn_brut_meitats(self.resultat, self.aposta_meitats)
+        self.comptadors["jugades"] += 1
+        camp = {"victoria": "victories", "derrota": "derrotes", "empat": "empats"}
+        self.comptadors[camp[self.resultat["tipus"]]] += 1
+        self.estat = "RESOLT"
 
 
 class Estadistiques:
@@ -291,15 +309,7 @@ class Ronda:
         self.estat = "RESOLTA"
 
     def retorn_brut_meitats(self):
-        if self.resultat is None:
-            return 0
-        if self.resultat["tipus"] == "derrota":
-            return 0
-        if self.resultat["tipus"] == "empat":
-            return self.aposta_meitats
-        if self.resultat["motiu"] == "natural":
-            return self.aposta_meitats * 5 // 2
-        return self.aposta_meitats * 2
+        return retorn_brut_meitats(self.resultat, self.aposta_meitats)
 
     def benefici_net_meitats(self):
         if self.resultat is None:

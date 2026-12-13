@@ -8,8 +8,8 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. La tasca 1.1 s'ha implementat i
-verificat amb pytest; la resta de tasques d'implementació continuen pendents.
+Base documental inicial preparada amb Codex. Les tasques 1.1 i 1.2 s'han
+implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
 
@@ -19,13 +19,13 @@ verificat amb pytest; la resta de tasques d'implementació continuen pendents.
   Requisits: RF-01, RNF-01, RNF-06. Escenari: GS-01. Dependències: cap.
   Verificació: pytest de pàgina i estat; arrencada al port 5000.
 
-- [ ] **1.2 - Cartes, baralla i puntuació.** Crear motor independent de Flask
+- [x] **1.2 - Cartes, baralla i puntuació.** Crear motor independent de Flask
   a `src/joc.py`; provar les 52 cartes úniques, extracció sense repeticions,
   baralla controlada injectable i ajust de múltiples asos.
   Requisits: RF-02 (baralla), RF-03, RNF-04. Escenaris: GS-02 (baralla), GS-03.
   Dependència: 1.1. Verificació: pytest unitari del motor.
 
-- [ ] **1.3 - Sessions i vista pública.** Implementar magatzem en memòria,
+- [x] **1.3 - Sessions i vista pública.** Implementar magatzem en memòria,
   identificador opac, cookie, aïllament i serialització sense cartes ocultes.
   Incloure `cartes_restants` sense enviar identitats ni ordre de cartes.
   Preparar bloqueig per sessió i revisió d'estat; provar recuperació després
@@ -284,4 +284,26 @@ Requisits i escenaris verificats: RF-01, RNF-01, RNF-06; GS-01 (estat inicial PR
 Comandes i resultat real (nombre de proves / errors): python -m pytest test -q -> 3 passed in 0.18s, 0 errors.
 Comprovacions manuals i resultat: arrencada real amb python -m flask --app src.app run --host 127.0.0.1 --port 5000. GET / -> HTTP 200 amb el Canvas present; GET /api/estat -> HTTP 200 amb {"estat":"PREPARADA","revisio":0,"jugador":{"cartes":[],"punts":0},"crupier":{"cartes":[],"punts":0,"ocultes":0},"resultat":null,"cartes_restants":null}. Procés aturat després de la comprovació.
 Limitacions o incidències pendents: no s'ha revisat visualment el Canvas ni el focus al navegador; la representació gràfica, el transport HTTP i la interacció corresponen a les tasques 1.7, 1.7b i 1.7c.
+```
+
+### Tasca 1.2
+
+```text
+Tasca: 1.2 - Cartes, baralla i puntuació
+Fitxers i comportament modificats: src/joc.py (motor independent de Flask amb PALS, VALORS, Carta immutable, crear_baralla de 52 cartes úniques, Baralla amb barreja, extracció sense repeticions, baralla controlada injectable i cartes_restants, i calcular_punts amb ajust de múltiples asos); test/test_joc.py (13 proves noves).
+Requisits i escenaris verificats: RF-02 (baralla), RF-03 (puntuació) i RNF-04 (baralla controlada només injectable per constructor, sense exposició HTTP); GS-02 pel que fa a la baralla de 52 cartes úniques i GS-03 amb tots els exemples A,K=21; A,6=17; A,A,9=21; A,A,9,K=21; A,6,K=17; K,Q,2=22. S'afegeix el cas de mínim quan totes les puntuacions superen 21 (A,A,K,Q=22) i casos de màxim sense passar-se amb múltiples asos (A,A,A=13; A,A,A,A=14).
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_joc.py -q -> 13 passed in 0.17s, 0 errors. python -m pytest test -q -> 16 passed in 0.30s, 0 errors.
+Comprovacions manuals i resultat: no aplicable en aquesta tasca; només s'ha verificat el motor amb pytest. No s'ha arrencat el navegador perquè encara no hi ha integració de ronda ni representació Canvas en aquesta tasca.
+Limitacions o incidències pendents: el repartiment inicial, l'ordre de torns, la vista pública i l'ocultació corresponen a les tasques 1.3 i 1.4; la barreja empra random i les proves deterministes injecten una Baralla controlada.
+```
+
+### Tasca 1.3
+
+```text
+Tasca: 1.3 - Sessions i vista pública
+Fitxers i comportament modificats: src/sessions.py (Sessio amb identificador opac, revisio, bloqueig RLock per sessió i camp ronda pendent; MagatzemSessions en memòria amb creació sota bloqueig i consulta per identificador); src/app.py (correcció de SECRET_KEY amb comprovació explícita de None en lloc de setdefault, magatzem a app.extensions, GET /api/estat que crea o recupera la sessió, cookie sessio HttpOnly/SameSite=Lax i vista pública serialitzada); test/test_sessions.py (9 proves noves).
+Requisits i escenaris verificats: RNF-02 (la vista pública no inclou baralla, pals ni cartes ocultes), RNF-03 (sessions aïllades per cookie i recuperació de l'estat en recarregar), RNF-04 (no existeix cap ruta de baralla controlada) i RNF-07 (infraestructura de revisió i bloqueig per sessió); GS-09 per aïllament, recuperació i absència d'endpoint de baralla, i GS-02 pel que fa a la vista pública inicial. Es verifica que SECRET_KEY no queda a None després de create_app.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_sessions.py -q -> 9 passed in 0.24s, 0 errors. python -m pytest test -q -> 25 passed in 0.55s, 0 errors.
+Comprovacions manuals i resultat: no aplicable en aquesta tasca; la cookie, l'aïllament i la serialització s'han comprovat amb el client de proves de Flask i inspecció del JSON. No s'ha arrencat el navegador perquè la ronda i la representació Canvas corresponen a tasques posteriors.
+Limitacions o incidències pendents: la ronda, les cartes ocultes reals i les mutacions de revisió corresponen a la tasca 1.4; el bloqueig per sessió ja existeix però la seva prova de concurrència completa s'abordarà quan hi hagi mutacions.
 ```

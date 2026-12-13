@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8 i 1.9
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8, 1.9 i 2.1
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -92,7 +92,7 @@ Abans de començar, revisar en equip les seccions 2 i 6 de SPECIFICATIONS.md
 i registrar al Git qualsevol canvi acordat. Adaptar els inicis de v1 amb aposta
 vàlida i conservar al Git l'especificació de la primera versió.
 
-- [ ] **2.1 - Saldo i aposta validada.** Ampliar estat amb imports en mitges
+- [x] **2.1 - Saldo i aposta validada.** Ampliar estat amb imports en mitges
   fitxes, saldo inicial, aposta i validació. Adaptar proves d'inici v1 amb 10.
   Descomptar una vegada, impedir canvis actius i provar límits/booleans/absència.
   Requisits: RF-14, RF-15, RF-16, RNF-07.
@@ -436,4 +436,15 @@ Requisits i escenaris verificats: RF-01 a RF-13 i RNF-01 a RNF-07 aplicables. Es
 Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_validacio_v1.py -q -> 7 passed in 0.13s, 0 errors. python -m pytest test -q -> 98 passed in 0.52s, 0 errors. No s'ha executat git diff --check perque el directori no es un repositori Git; no s'inventa cap resultat de Git.
 Comprovacions manuals i resultat: arrencada real amb python -m flask --app src.app run --host 127.0.0.1 --port 5000 i ronda completa per HTTP amb curl i cookiejar: GET / -> 200; GET /api/estat -> 200 PREPARADA revisio 0; POST /api/ronda -> 200 TORN_JUGADOR revisio 1 (jugador 14, crupier visible 2 amb 1 oculta, 48 cartes restants); POST /api/plantar -> 200 RESOLTA revisio 2 (crupier 21, derrota per comparacio, 46 restants); POST /api/nova-ronda -> 200 PREPARADA revisio 3; POST /api/reiniciar -> 404. Proces aturat despres de la comprovacio. Cap camp de v2 al JSON real.
 Limitacions o incidencies pendents: no hi ha navegador dins del contenidor, aixi que la revisio visual del Canvas, el teclat i l'accessibilitat al navegador no es poden verificar aqui i queden delegades al Playwright extern de Codex, com a les tasques 1.7c i 1.8. Sense commit ni push per instruccio; no s'anticipa la tasca 2.1 ni funcions de v2.
+```
+
+### Tasca 2.1
+
+```text
+Tasca: 2.1 - Saldo i aposta validada
+Fitxers i comportament modificats: src/sessions.py (Sessio.saldo_meitats inicial 2000 mitges fitxes = 1000 fitxes); src/joc.py (Ronda rep aposta_meitats i la inclou a vista_publica); src/app.py (vista_inicial i vista_publica inclouen saldo_meitats i aposta_meitats; POST /api/ronda valida una aposta entera en fitxes entre 10 i el saldo, la converteix a mitges fitxes, la descompta una sola vegada i crea la ronda; helper _validar_aposta). Proves: test/test_aposta.py (11 proves noves) i adaptacio dels inicis de v1 amb aposta 10 a test_ronda.py, test_accions.py, test_sessions.py, test_inicial.py i test_validacio_v1.py, mes l'ampliacio del contracte public amb saldo_meitats i aposta_meitats.
+Requisits i escenaris verificats: RF-14 pel que fa al saldo inicial de 1000 fitxes (l'aposta proposada 10, les estadistiques a zero i l'historial buit corresponen a 2.6, 2.3 i 2.4); RF-15 (aposta entera 10..saldo, descompte unic i impossible de modificar durant la ronda); RF-16 (HTTP 400 Aposta invalida sense repartir ni alterar cap dada) i RNF-07 (revisio i bloqueig de sessio, amb doble inici concurrent). GS-10 verificat: aposta 50 deixa saldo 950 fitxes (1900 meitats) i aposta 50 (100 meitats); es rebutgen absent, 0, -10, 9, 1001, 10.5, text, true, false i None; s'accepten 10, 11 i 1000. GS-08 pel cobrament unic. Ordre de validacio de la seccio 8: revisio invalida 400 Peticio invalida, estat diferent de PREPARADA 409 Accio no permesa i nomes despres aposta 400 Aposta invalida. Les proves comproven que un error conserva saldo, revisio, mans i estat.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_aposta.py -q -> 11 passed in 0.13s, 0 errors. python -m pytest test -q -> 118 passed in 0.66s, 0 errors (abans 98). No s'executa git diff --check perque el directori no es un repositori Git; no s'ha fet cap commit ni push.
+Comprovacions manuals i resultat: servidor real a 127.0.0.1:5010 i curl (el port 5000 tenia un proces previ amb codi vell, de manera que el primer smoke es va descartar i no es te en compte). GET /api/estat -> saldo_meitats 2000 i aposta_meitats 0. POST /api/ronda amb aposta 0 -> 400 Aposta invalida sense canvis. POST /api/ronda amb aposta 50 -> 200, saldo_meitats 1900, aposta_meitats 100, estat TORN_JUGADOR. Reintent amb revisio 1 -> 409 Accio no permesa. Revisio true amb aposta 0 -> 400 Peticio invalida. Proces propi aturat despres de la comprovacio.
+Limitacions o incidences pendents: 2.1 no liquida retorns ni implementa naturals, estadistiques, historial, reinici ni la interficie d'aposta; en iniciar nomes es descompta l'aposta i la liquidacio (naturals 3:2 inclos) arriba a 2.2. No hi ha navegador dins del contenidor, aixi que la UI d'aposta i saldo queda per al Playwright extern. El preambul de l'increment 2 demana registrar canvis al Git, pero el directori no es un repositori i no s'ha fet cap commit; s'han revisat les seccions 2 i 6 abans d'implementar. Sense commit ni push; no s'anticipa la tasca 2.2.
 ```

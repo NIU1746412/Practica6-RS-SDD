@@ -29,6 +29,8 @@ def test_estat_inicial_es_preparada_i_buit(client):
     assert dades["crupier"] == {"cartes": [], "punts": 0, "ocultes": 0}
     assert dades["resultat"] is None
     assert dades["cartes_restants"] is None
+    assert dades["saldo_meitats"] == 2000
+    assert dades["aposta_meitats"] == 0
 
 
 def test_consultar_estat_no_incrementa_la_revisio(client):

@@ -58,7 +58,16 @@ def create_app(baralla_factory=None):
             ):
                 return jsonify(error="Accio no permesa"), 409
 
-            sessio.ronda = Ronda(app.extensions["baralla_factory"]())
+            aposta_meitats = _validar_aposta(
+                dades.get("aposta"), sessio.saldo_meitats
+            )
+            if aposta_meitats is None:
+                return jsonify(error="Aposta invalida"), 400
+
+            sessio.saldo_meitats -= aposta_meitats
+            sessio.ronda = Ronda(
+                app.extensions["baralla_factory"](), aposta_meitats
+            )
             sessio.revisio += 1
             return jsonify(vista_publica(sessio))
 
@@ -104,6 +113,17 @@ def _revisio_valida(valor):
     return isinstance(valor, int) and not isinstance(valor, bool)
 
 
+def _validar_aposta(valor, saldo_meitats):
+    if not isinstance(valor, int) or isinstance(valor, bool):
+        return None
+    if valor < 10:
+        return None
+    aposta_meitats = valor * 2
+    if aposta_meitats > saldo_meitats:
+        return None
+    return aposta_meitats
+
+
 def _obtenir_sessio(magatzem):
     identificador = request.cookies.get(COOKIE_SESSIO)
     return magatzem.obtenir(identificador)
@@ -139,11 +159,12 @@ def vista_publica(sessio):
     if sessio.ronda is not None:
         dades = sessio.ronda.vista_publica()
         dades["revisio"] = sessio.revisio
+        dades["saldo_meitats"] = sessio.saldo_meitats
         return dades
-    return vista_inicial(sessio.revisio)
+    return vista_inicial(sessio.revisio, sessio.saldo_meitats)
 
 
-def vista_inicial(revisio=0):
+def vista_inicial(revisio=0, saldo_meitats=2000):
     return {
         "estat": "PREPARADA",
         "revisio": revisio,
@@ -151,4 +172,6 @@ def vista_inicial(revisio=0):
         "crupier": {"cartes": [], "punts": 0, "ocultes": 0},
         "resultat": None,
         "cartes_restants": None,
+        "saldo_meitats": saldo_meitats,
+        "aposta_meitats": 0,
     }

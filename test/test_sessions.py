@@ -121,7 +121,11 @@ def test_vista_publica_no_exposa_baralla_ni_cartes(client):
         "crupier",
         "resultat",
         "cartes_restants",
+        "saldo_meitats",
+        "aposta_meitats",
     }
+    assert dades["saldo_meitats"] == 2000
+    assert dades["aposta_meitats"] == 0
     assert dades["estat"] == "PREPARADA"
     assert dades["jugador"] == {"cartes": [], "punts": 0}
     assert dades["crupier"] == {"cartes": [], "punts": 0, "ocultes": 0}

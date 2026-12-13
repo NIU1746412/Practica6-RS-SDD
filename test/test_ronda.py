@@ -28,7 +28,9 @@ def _aplicacio_amb_baralla(valors):
 
 def _iniciar(client):
     estat = client.get("/api/estat").get_json()
-    return client.post("/api/ronda", json={"revisio": estat["revisio"]})
+    return client.post(
+        "/api/ronda", json={"revisio": estat["revisio"], "aposta": 10}
+    )
 
 
 def test_iniciar_reparteix_en_ordre_i_oculta_la_carta_del_crupier():
@@ -46,9 +48,13 @@ def test_iniciar_reparteix_en_ordre_i_oculta_la_carta_del_crupier():
         "crupier",
         "resultat",
         "cartes_restants",
+        "saldo_meitats",
+        "aposta_meitats",
     }
     assert dades["estat"] == "TORN_JUGADOR"
     assert dades["revisio"] == 1
+    assert dades["saldo_meitats"] == 1980
+    assert dades["aposta_meitats"] == 20
     assert dades["jugador"] == {
         "cartes": [
             {"pal": "cors", "valor": "10"},
@@ -67,7 +73,7 @@ def test_iniciar_reparteix_en_ordre_i_oculta_la_carta_del_crupier():
     text = resposta.get_data(as_text=True)
     assert "K" not in text
     assert "trebols" not in text
-    assert "19" not in text
+    assert '"punts":19' not in text
     assert "baralla" not in text
 
 
@@ -75,7 +81,9 @@ def test_repetir_inici_retorna_409_i_conserva_la_ronda():
     aplicacio = _aplicacio_amb_baralla("10,9,7,K")
     client = aplicacio.test_client()
     inicial = client.get("/api/estat").get_json()
-    primera = client.post("/api/ronda", json={"revisio": inicial["revisio"]})
+    primera = client.post(
+        "/api/ronda", json={"revisio": inicial["revisio"], "aposta": 10}
+    )
     dades = primera.get_json()
 
     for revisio in (inicial["revisio"], dades["revisio"]):
@@ -156,7 +164,7 @@ def test_un_client_no_veu_la_ronda_dun_altre(app):
     estat_b = client_b.get("/api/estat").get_json()
 
     resposta = client_a.post(
-        "/api/ronda", json={"revisio": estat_a["revisio"]}
+        "/api/ronda", json={"revisio": estat_a["revisio"], "aposta": 10}
     )
 
     assert resposta.status_code == 200
@@ -177,7 +185,7 @@ def test_doble_inici_simultani_amb_la_mateixa_revisio():
         client.set_cookie(COOKIE, valor)
         barrera.wait(timeout=5)
         resposta = client.post(
-            "/api/ronda", json={"revisio": estat["revisio"]}
+            "/api/ronda", json={"revisio": estat["revisio"], "aposta": 10}
         )
         resultats.append(resposta.status_code)
 

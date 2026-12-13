@@ -72,9 +72,10 @@ def calcular_punts(cartes):
 
 
 class Ronda:
-    def __init__(self, baralla):
+    def __init__(self, baralla, aposta_meitats=0):
         self.baralla = baralla
         self.estat = "TORN_JUGADOR"
+        self.aposta_meitats = aposta_meitats
         self.jugador = []
         self.crupier = []
         self.ocultes = 1
@@ -153,4 +154,5 @@ class Ronda:
             },
             "resultat": self.resultat,
             "cartes_restants": self.baralla.cartes_restants,
+            "aposta_meitats": self.aposta_meitats,
         }

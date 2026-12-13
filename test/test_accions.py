@@ -28,7 +28,9 @@ def _aplicacio_amb_baralla(valors):
 
 def _iniciar(client):
     estat = client.get("/api/estat").get_json()
-    return client.post("/api/ronda", json={"revisio": estat["revisio"]})
+    return client.post(
+        "/api/ronda", json={"revisio": estat["revisio"], "aposta": 10}
+    )
 
 
 def _post(client, ruta, revisio):
@@ -284,7 +286,7 @@ def test_doble_plantar_simultani_aplica_una_sola_mutacio():
     estat = client_inicial.get("/api/estat").get_json()
     valor = client_inicial.get_cookie(COOKIE).value
     inici = client_inicial.post(
-        "/api/ronda", json={"revisio": estat["revisio"]}
+        "/api/ronda", json={"revisio": estat["revisio"], "aposta": 10}
     ).get_json()
 
     barrera = threading.Barrier(2)

@@ -150,7 +150,7 @@ def test_la_aposta_activa_no_es_pot_modificar_durant_la_ronda():
 
 
 def test_demanar_i_plantar_no_modifiquen_el_saldo():
-    aplicacio = _aplicacio_amb_baralla("10,10,6,9,3,2")
+    aplicacio = _aplicacio_amb_baralla("10,10,6,10,3")
     client = aplicacio.test_client()
     inici = _iniciar(client, aposta=50).get_json()
     assert inici["saldo_meitats"] == 1900

@@ -71,6 +71,15 @@ def calcular_punts(cartes):
     return total
 
 
+def es_natural(cartes):
+    if len(cartes) != 2:
+        return False
+    valors = [carta.valor for carta in cartes]
+    return "A" in valors and any(
+        valor in ("10", "J", "Q", "K") for valor in valors
+    )
+
+
 class Ronda:
     def __init__(self, baralla, aposta_meitats=0):
         self.baralla = baralla
@@ -80,7 +89,10 @@ class Ronda:
         self.crupier = []
         self.ocultes = 1
         self.resultat = None
+        self.liquidada = False
         self._repartir()
+        if es_natural(self.jugador) or es_natural(self.crupier):
+            self.resoldre()
 
     def _repartir(self):
         for _ in range(2):
@@ -116,7 +128,15 @@ class Ronda:
             return
 
         self.ocultes = 0
-        if self.punts_jugador() > 21:
+        natural_jugador = es_natural(self.jugador)
+        natural_crupier = es_natural(self.crupier)
+        if natural_jugador and natural_crupier:
+            self.resultat = {"tipus": "empat", "motiu": "natural"}
+        elif natural_jugador:
+            self.resultat = {"tipus": "victoria", "motiu": "natural"}
+        elif natural_crupier:
+            self.resultat = {"tipus": "derrota", "motiu": "natural"}
+        elif self.punts_jugador() > 21:
             self.resultat = {"tipus": "derrota", "motiu": "exces"}
         else:
             self._jugar_crupier()
@@ -132,6 +152,22 @@ class Ronda:
                 self.resultat = {"tipus": "derrota", "motiu": "comparacio"}
 
         self.estat = "RESOLTA"
+
+    def retorn_brut_meitats(self):
+        if self.resultat is None:
+            return 0
+        if self.resultat["tipus"] == "derrota":
+            return 0
+        if self.resultat["tipus"] == "empat":
+            return self.aposta_meitats
+        if self.resultat["motiu"] == "natural":
+            return self.aposta_meitats * 5 // 2
+        return self.aposta_meitats * 2
+
+    def benefici_net_meitats(self):
+        if self.resultat is None:
+            return 0
+        return self.retorn_brut_meitats() - self.aposta_meitats
 
     def vista_publica(self):
         if self.ocultes:

@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8, 1.9 i 2.1
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8, 1.9, 2.1 i 2.2
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -99,7 +99,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenaris: GS-10, GS-08 (cobrament únic). Dependència: 1.9.
   Verificació: pytest; errors conserven tota la sessió i la revisió.
 
-- [ ] **2.2 - Naturals i liquidació exacta.** Detectar naturals inicials,
+- [x] **2.2 - Naturals i liquidació exacta.** Detectar naturals inicials,
   prioritzar-los i liquidar cada resultat una vegada. Provar aposta senar 11,
   dos naturals i 21 no natural; actualitzar el cas històric v1 de GS-18.
   Requisits: RF-17, RF-18, RNF-07.
@@ -448,3 +448,15 @@ Comandes i resultat real (nombre de proves / errors): python -m pytest test/test
 Comprovacions manuals i resultat: servidor real a 127.0.0.1:5010 i curl (el port 5000 tenia un proces previ amb codi vell, de manera que el primer smoke es va descartar i no es te en compte). GET /api/estat -> saldo_meitats 2000 i aposta_meitats 0. POST /api/ronda amb aposta 0 -> 400 Aposta invalida sense canvis. POST /api/ronda amb aposta 50 -> 200, saldo_meitats 1900, aposta_meitats 100, estat TORN_JUGADOR. Reintent amb revisio 1 -> 409 Accio no permesa. Revisio true amb aposta 0 -> 400 Peticio invalida. Proces propi aturat despres de la comprovacio.
 Limitacions o incidences pendents: 2.1 no liquida retorns ni implementa naturals, estadistiques, historial, reinici ni la interficie d'aposta; en iniciar nomes es descompta l'aposta i la liquidacio (naturals 3:2 inclos) arriba a 2.2. No hi ha navegador dins del contenidor, aixi que la UI d'aposta i saldo queda per al Playwright extern. El preambul de l'increment 2 demana registrar canvis al Git, pero el directori no es un repositori i no s'ha fet cap commit; s'han revisat les seccions 2 i 6 abans d'implementar. Sense commit ni push; no s'anticipa la tasca 2.2.
 ```
+
+### Tasca 2.2
+
+```text
+Tasca: 2.2 - Naturals i liquidació exacta
+Fitxers i comportament modificats: src/joc.py (funció es_natural d'As + 10/J/Q/K amb exactament dues cartes; Ronda resol automàticament en repartir si alguna mà és natural, prioritzant empat de dos naturals, victòria natural del jugador i derrota davant natural del crupier abans de qualsevol acció; resoldre revela les mans i evita que el crupier robi amb natural; retorn_brut_meitats amb derrota 0, empat 1x, victòria 2x i natural guanyador 2,5x, i benefici_net_meitats; indicador liquidada); src/app.py (helper _liquidar_ronda que abona el retorn brut al saldo una sola vegada en iniciar amb natural o en demanar/plantar que resol); test/test_naturals.py (19 proves: GS-11 motor i HTTP, GS-12 liquidació exacta incloent aposta senar 11, natural sense robatori del crupier, 21 de tres cartes no natural, retorn i benefici, bloqueig d'accions amb natural i repetició de tancament sense doble pagament); test/test_accions.py (cas de 21 inicial A,K actualitzat a natural v2), test/test_validacio_v1.py (cas històric GS-18 convertit a 21 de tres cartes no natural) i test/test_aposta.py (ronda de pèrdua perquè demanar/plantar no alterin el saldo de la derrota).
+Requisits i escenaris verificats: RF-17 (natural = dues cartes As + 10; es revelen les mans i es resol immediatament amb prioritat: dos naturals empaten, el natural guanya qualsevol 21 de tres cartes i el natural del crupier derrota el jugador) i RF-18 (retorn brut exacte una sola vegada: derrota 0, empat 1x, victòria 2x, natural 2,5x; aposta senar 11 dona 2033 mitges fitxes = 1016,5 fitxes i benefici 33 mitges; saldo resultant sense arrodonir). RNF-07 (la liquidació va dins del bloqueig de sessió, la revisió puja una vegada i repetir el tancament retorna 409 sense tornar a pagar). GS-11 (A,K vs A,Q empat natural; A,K vs 10,9 victòria natural; 10,9 vs A,Q derrota natural), GS-12 (derrota 950, empat 1000, victòria 1050, natural 1075, natural amb aposta 11 1016,5) i GS-18 (el 21 inicial A,K passa a natural a v2; el 21 de tres cartes continua resolent per comparació sense pagament de natural).
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_naturals.py -q -> 19 passed in 0.12s, 0 errors. python -m pytest test -q -> 137 passed in 0.66s, 0 errors (abans 118). No s'executa git diff --check perquè el directori no és un repositori Git; no s'ha fet cap commit ni push.
+Comprovacions manuals i resultat: servidor real a 127.0.0.1:5011 i 5012 amb curl i cookiejar. GET /api/estat -> PREPARADA saldo 2000; POST /api/ronda amb aposta 10 -> TORN_JUGADOR, aposta 20 mitges, saldo 1980 i 48 cartes restants; POST /api/plantar d'una ronda perduda 8 vs 18 -> RESOLTA, derrota per comparació, saldo 1980 (retorn 0). La liquidació de naturals, empats i victòries deterministes s'ha verificat amb pytest HTTP i baralles injectades, no amb el servidor aleatori. Processos propis aturats després de cada comprovació.
+Limitacions o incidències pendents: no hi ha navegador dins del contenidor; la presentació de benefici net, saldo, estadístiques i historial al navegador correspon a les tasques 2.3, 2.4 i 2.6. Sense commit ni push; no s'anticipa la tasca 2.3.
+```
+

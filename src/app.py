@@ -68,6 +68,7 @@ def create_app(baralla_factory=None):
             sessio.ronda = Ronda(
                 app.extensions["baralla_factory"](), aposta_meitats
             )
+            _liquidar_ronda(sessio)
             sessio.revisio += 1
             return jsonify(vista_publica(sessio))
 
@@ -85,6 +86,7 @@ def create_app(baralla_factory=None):
         with sessio.bloqueig:
             if dades["revisio"] != sessio.revisio or not accio(sessio):
                 return jsonify(error="Accio no permesa"), 409
+            _liquidar_ronda(sessio)
             sessio.revisio += 1
             return jsonify(vista_publica(sessio))
 
@@ -153,6 +155,14 @@ def _accio_nova_ronda(sessio):
         return False
     sessio.ronda = None
     return True
+
+
+def _liquidar_ronda(sessio):
+    ronda = sessio.ronda
+    if ronda is None or ronda.liquidada or ronda.estat != "RESOLTA":
+        return
+    sessio.saldo_meitats += ronda.retorn_brut_meitats()
+    ronda.liquidada = True
 
 
 def vista_publica(sessio):

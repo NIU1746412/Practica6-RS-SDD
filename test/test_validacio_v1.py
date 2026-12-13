@@ -107,21 +107,19 @@ def test_model_4_3_recorre_el_cicle_public_de_la_ronda():
     assert client.get("/api/estat").get_json() == nova
 
 
-def test_un_21_inicial_segueix_les_regles_ordinaries_i_no_es_natural():
-    aplicacio = _aplicacio_amb_baralla("A,10,K,6,2")
+def test_un_21_de_tres_cartes_no_es_natural_i_resol_per_comparacio():
+    aplicacio = _aplicacio_amb_baralla("7,10,7,8,7,2")
     client = aplicacio.test_client()
     inicial = client.get("/api/estat").get_json()
 
     torn = _iniciar(client, inicial["revisio"]).get_json()
     assert torn["estat"] == "TORN_JUGADOR"
-    assert torn["jugador"]["punts"] == 21
+    assert torn["jugador"]["punts"] == 14
     assert torn["resultat"] is None
 
-    rebutjada = _post(client, "/api/demanar", torn["revisio"])
-    assert rebutjada.status_code == 409
-
-    resolta = _post(client, "/api/plantar", torn["revisio"]).get_json()
+    resolta = _post(client, "/api/demanar", torn["revisio"]).get_json()
     assert resolta["estat"] == "RESOLTA"
+    assert resolta["jugador"]["punts"] == 21
     assert resolta["crupier"]["punts"] == 18
     assert resolta["resultat"] == {
         "tipus": "victoria",

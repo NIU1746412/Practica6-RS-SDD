@@ -102,23 +102,20 @@ def test_demanar_i_passar_se_revela_sense_torn_del_crupier():
     assert dades["resultat"] == {"tipus": "derrota", "motiu": "exces"}
 
 
-def test_demanar_amb_21_inicial_retorna_409_i_es_pot_plantar():
+def test_natural_inicial_resol_i_bloqueja_les_accions():
     aplicacio = _aplicacio_amb_baralla("A,10,K,6,2")
     client = aplicacio.test_client()
     inici = _iniciar(client).get_json()
     assert inici["jugador"]["punts"] == 21
-    assert inici["estat"] == "TORN_JUGADOR"
+    assert inici["estat"] == "RESOLTA"
+    assert inici["resultat"] == {"tipus": "victoria", "motiu": "natural"}
 
-    resposta = _post(client, "/api/demanar", inici["revisio"])
+    for ruta in ("/api/demanar", "/api/plantar"):
+        resposta = _post(client, ruta, inici["revisio"])
 
-    assert resposta.status_code == 409
-    assert resposta.get_json() == {"error": "Accio no permesa"}
-    assert client.get("/api/estat").get_json() == inici
-
-    resposta = _post(client, "/api/plantar", inici["revisio"])
-
-    assert resposta.status_code == 200
-    assert resposta.get_json()["estat"] == "RESOLTA"
+        assert resposta.status_code == 409
+        assert resposta.get_json() == {"error": "Accio no permesa"}
+        assert client.get("/api/estat").get_json() == inici
 
 
 @pytest.mark.parametrize(

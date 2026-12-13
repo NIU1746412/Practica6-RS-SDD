@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4 i 1.5
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5 i 1.6
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -47,7 +47,7 @@ s'han implementat i verificat amb pytest; la resta de tasques continuen pendents
   Escenaris: GS-05, GS-06. Dependència: 1.4.
   Verificació: pytest del motor amb baralles deterministes i totes les branques.
 
-- [ ] **1.6 - Accions del jugador i nova ronda.** Implementar POST /api/demanar,
+- [x] **1.6 - Accions del jugador i nova ronda.** Implementar POST /api/demanar,
   /api/plantar i /api/nova-ronda, transicions, revelació i controls de revisió.
   Provar 21 després de demanar, excés sense torn del crupier i 21 inicial v1.
   Requisits: RF-05, RF-06, RF-07, RF-10, RF-11, RF-13, RNF-07.
@@ -339,4 +339,15 @@ Requisits i escenaris verificats: RF-06 (jugador passat: es revela la mà del cr
 Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_torn_automatic.py -q -> 10 passed in 0.27s, 0 errors. python -m pytest test -q -> 49 passed in 0.66s, 0 errors. git diff --check -> sense eixides (codi 0).
 Comprovacions manuals i resultat: no aplicable en aquesta tasca; el motor s'ha verificat amb pytest i baralles deterministes injectades. No s'ha arrencat el navegador perquè la representació Canvas correspon a la tasca 1.7.
 Limitacions o incidències pendents: les accions del jugador (demanar i plantar-se), la nova ronda i els endpoints /api/demanar, /api/plantar i /api/nova-ronda corresponen a la tasca 1.6; els missatges textuals del resultat i el Canvas corresponen a la tasca 1.7. Sense commit ni push per instrucció.
+```
+
+### Tasca 1.6
+
+```text
+Tasca: 1.6 - Accions del jugador i nova ronda
+Fitxers i comportament modificats: src/app.py (rutes POST /api/demanar, /api/plantar i /api/nova-ronda; helper executar_accio amb validació de JSON i revisió entera abans de resoldre la sessió, acció compatible sota bloqueig i increment únic de revisió; accions _accio_demanar, _accio_plantar i _accio_nova_ronda); src/joc.py (mètodes demanar, que rebutja l'acció amb 21 o més i resol en arribar a 21, i plantar, que resol el torn automàtic; resoldre publica el resultat estructurat {"tipus": victoria/derrota/empat, "motiu": exces/comparacio"}); test/test_accions.py (34 proves HTTP noves); test/test_torn_automatic.py (adaptades les expectatives al format estructurat de resultat, sense canviar els casos).
+Requisits i escenaris verificats: RF-05 (demanar amb menys de 21 afegeix la carta i recalcula), RF-06 (passar-se revela la mà inicial del crupier sense fer-lo jugar i resol derrota per excés), RF-07 (plantar-se o arribar a 21 després de demanar executa el crupier), RF-08 i RF-09 (torn del crupier i comparació ja verificats a 1.5), RF-10 (estat RESOLTA amb mans finals i resultat estructurat), RF-11 (Nova ronda només des de RESOLTA deixa PREPARADA), RF-13 i RNF-07 (409 Accio no permesa sense canvis, validació JSON/revisió 400 Peticio invalida, revisió una vegada per mutació i doble plantar simultani amb un sol èxit). GS-04 verificat amb 5,6+3=14 TORN_JUGADOR i 10,8+K=28 RESOLTA; GS-05/GS-06 verificats per HTTP amb les quatre files de comparació; GS-07 (Nova ronda); GS-08 amb demanar/plantar/nova-ronda fora d'estat; GS-18 amb 21 inicial v1 on demanar retorna 409, es pot plantar i 21 després de demanar resol. Contracte de la secció 8: el resultat públic distingeix tipus i motiu, amb excés per jugador o crupier passats i comparació per la resta, sense convertir-lo en una cadena genèrica. No s'ha implementat aposta, naturals ni bots.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_accions.py -q -> 34 passed in 0.53s, 0 errors. python -m pytest test -q -> 83 passed in 1.09s, 0 errors. git diff --check -> sense eixides (codi 0).
+Comprovacions manuals i resultat: no aplicable en aquesta tasca; les rutes, els errors i el JSON s'han comprovat amb el client de proves de Flask. No s'ha arrencat el navegador perquè la interacció visual correspon a les tasques 1.7 i 1.7b.
+Limitacions o incidències pendents: el dibuix Canvas, el transport HTTP del navegador i els textos de resultat corresponen a les tasques 1.7, 1.7b i 1.7c; les apostes i els naturals de v2 no formen part d'aquesta tasca. Sense commit ni push per instrucció.
 ```

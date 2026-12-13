@@ -62,6 +62,35 @@ def create_app(baralla_factory=None):
             sessio.revisio += 1
             return jsonify(vista_publica(sessio))
 
+    def executar_accio(accio):
+        dades = request.get_json(silent=True)
+        if not isinstance(dades, dict) or not _revisio_valida(
+            dades.get("revisio")
+        ):
+            return jsonify(error="Peticio invalida"), 400
+
+        sessio = _obtenir_sessio(magatzem)
+        if sessio is None:
+            return jsonify(error="Accio no permesa"), 409
+
+        with sessio.bloqueig:
+            if dades["revisio"] != sessio.revisio or not accio(sessio):
+                return jsonify(error="Accio no permesa"), 409
+            sessio.revisio += 1
+            return jsonify(vista_publica(sessio))
+
+    @app.post("/api/demanar")
+    def demanar_carta():
+        return executar_accio(_accio_demanar)
+
+    @app.post("/api/plantar")
+    def plantar_jugador():
+        return executar_accio(_accio_plantar)
+
+    @app.post("/api/nova-ronda")
+    def nova_ronda():
+        return executar_accio(_accio_nova_ronda)
+
     return app
 
 
@@ -85,6 +114,25 @@ def _obtenir_o_crear_sessio(magatzem):
     if sessio is None:
         return magatzem.crear(), True
     return sessio, False
+
+
+def _accio_demanar(sessio):
+    if sessio.ronda is None:
+        return False
+    return sessio.ronda.demanar()
+
+
+def _accio_plantar(sessio):
+    if sessio.ronda is None:
+        return False
+    return sessio.ronda.plantar()
+
+
+def _accio_nova_ronda(sessio):
+    if sessio.ronda is None or sessio.ronda.estat != "RESOLTA":
+        return False
+    sessio.ronda = None
+    return True
 
 
 def vista_publica(sessio):

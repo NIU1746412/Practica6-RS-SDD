@@ -96,23 +96,39 @@ class Ronda:
         while self.punts_crupier() < 17:
             self.crupier.append(self.baralla.extreure())
 
+    def demanar(self):
+        if self.estat != "TORN_JUGADOR" or self.punts_jugador() >= 21:
+            return False
+        self.jugador.append(self.baralla.extreure())
+        if self.punts_jugador() >= 21:
+            self.resoldre()
+        return True
+
+    def plantar(self):
+        if self.estat != "TORN_JUGADOR":
+            return False
+        self.resoldre()
+        return True
+
     def resoldre(self):
         if self.estat == "RESOLTA":
             return
 
         self.ocultes = 0
         if self.punts_jugador() > 21:
-            self.resultat = "derrota"
+            self.resultat = {"tipus": "derrota", "motiu": "exces"}
         else:
             self._jugar_crupier()
             punts_jugador = self.punts_jugador()
             punts_crupier = self.punts_crupier()
-            if punts_crupier > 21 or punts_jugador > punts_crupier:
-                self.resultat = "victoria"
+            if punts_crupier > 21:
+                self.resultat = {"tipus": "victoria", "motiu": "exces"}
+            elif punts_jugador > punts_crupier:
+                self.resultat = {"tipus": "victoria", "motiu": "comparacio"}
             elif punts_jugador == punts_crupier:
-                self.resultat = "empat"
+                self.resultat = {"tipus": "empat", "motiu": "comparacio"}
             else:
-                self.resultat = "derrota"
+                self.resultat = {"tipus": "derrota", "motiu": "comparacio"}
 
         self.estat = "RESOLTA"
 

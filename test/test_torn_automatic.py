@@ -39,16 +39,16 @@ def test_gs05_crupier_dema_fins_a_17_i_es_planta_amb_17_suau(
 
 
 @pytest.mark.parametrize(
-    "valors,punts_jugador,punts_crupier,resultat",
+    "valors,punts_jugador,punts_crupier,tipus,motiu",
     [
-        ("10,10,8,6,6", 18, 22, "victoria"),
-        ("10,10,10,8", 20, 18, "victoria"),
-        ("10,10,8,8", 18, 18, "empat"),
-        ("10,10,8,10", 18, 20, "derrota"),
+        ("10,10,8,6,6", 18, 22, "victoria", "exces"),
+        ("10,10,10,8", 20, 18, "victoria", "comparacio"),
+        ("10,10,8,8", 18, 18, "empat", "comparacio"),
+        ("10,10,8,10", 18, 20, "derrota", "comparacio"),
     ],
 )
 def test_gs06_compara_mans_finals_i_resol_una_sola_vegada(
-    valors, punts_jugador, punts_crupier, resultat
+    valors, punts_jugador, punts_crupier, tipus, motiu
 ):
     ronda = _ronda(valors)
     assert ronda.punts_jugador() == punts_jugador
@@ -56,7 +56,7 @@ def test_gs06_compara_mans_finals_i_resol_una_sola_vegada(
     ronda.resoldre()
 
     assert ronda.punts_crupier() == punts_crupier
-    assert ronda.resultat == resultat
+    assert ronda.resultat == {"tipus": tipus, "motiu": motiu}
     assert ronda.estat == "RESOLTA"
     assert ronda.ocultes == 0
 
@@ -69,7 +69,7 @@ def test_rf06_jugador_passat_revela_sense_demanar_al_crupier():
     ronda.resoldre()
 
     assert ronda.punts_jugador() > 21
-    assert ronda.resultat == "derrota"
+    assert ronda.resultat == {"tipus": "derrota", "motiu": "exces"}
     assert ronda.estat == "RESOLTA"
     assert ronda.ocultes == 0
     assert ronda.punts_crupier() == 16

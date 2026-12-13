@@ -36,6 +36,8 @@ input, select { font: inherit; color: var(--text); background: var(--fons); bord
 input:focus-visible, select:focus-visible { outline: 3px solid var(--accent-fort); outline-offset: 3px; }
 #aposta { width: 7rem; margin: .4rem; }
 .fitxes { display: flex; flex-wrap: wrap; gap: .5rem; }
+canvas.amb-bots { height: 640px; aspect-ratio: auto; }
+@media (max-width: 640px) { canvas.amb-bots { height: calc(420px + var(--bots) * 190px); } }
 .panells-sessio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .panells-sessio section { background: var(--fons-alt); border: 1px solid #456044; border-radius: .7rem; padding: 1rem; min-width: 0; }
 h2 { color: var(--accent); font-size: 1.1rem; }

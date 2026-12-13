@@ -1,3 +1,5 @@
+import { fitxes } from "./presentacio.js";
+
 const AMPLADA_FALLBACK = 960;
 const ALTURA_FALLBACK = 540;
 
@@ -25,6 +27,7 @@ const TEXT_RESULTAT = {
 const TEXT_MOTIU = {
   exces: "Per exc\u00e9s",
   comparacio: "Per comparaci\u00f3",
+  natural: "Blackjack natural",
 };
 
 let ultimes_dades = null;
@@ -33,6 +36,12 @@ let observador_instalat = false;
 
 export function renderitzar(dades) {
   ultimes_dades = dades;
+  const canvas = document.getElementById("taula");
+  const bots = dades?.bots || [];
+  if (canvas) {
+    canvas.classList.toggle("amb-bots", bots.length > 0);
+    canvas.style.setProperty("--bots", bots.length);
+  }
   dibuixar(dades);
   instal_lar_redimensionament();
 }
@@ -49,6 +58,10 @@ function dibuixar(dades) {
   }
 
   const { ctx, amplada, altura } = context;
+  if (dades?.bots?.length) {
+    dibuixar_taula_bots(ctx, dades, amplada, altura);
+    return;
+  }
   const estat = dades && dades.estat ? dades.estat : "PREPARADA";
   const jugador = (dades && dades.jugador) || {};
   const crupier = (dades && dades.crupier) || {};
@@ -91,6 +104,79 @@ function dibuixar(dades) {
   } else {
     dibuixar_estat_central(ctx, estat, amplada, disposicio);
   }
+}
+
+function dibuixar_taula_bots(ctx, dades, amplada, altura) {
+  const estret = amplada < 600;
+  const marge = 14;
+  ctx.clearRect(0, 0, amplada, altura);
+  dibuixar_fons(ctx, amplada, altura, marge);
+  dibuixar_capcalera(ctx, dades.estat, amplada, {
+    marge, marge_superior: 12, alcada_capcalera: 34,
+    amplada_disponible: amplada - marge * 2,
+  });
+  const files = estret ? dades.bots.length + 2 : 3;
+  const alcada_fila = (altura - 100) / files;
+  const crupier = { ...dades.crupier, nom: "Crupier" };
+  const huma = { ...dades.jugador, nom: "Tu" };
+  const grups = estret
+    ? [[crupier], ...dades.bots.map(b => [b]), [huma]]
+    : [[crupier], dades.bots, [huma]];
+  grups.forEach((grup, fila) => {
+    const ample = (amplada - marge * 2) / grup.length;
+    grup.forEach((ma, columna) => {
+      dibuixar_seient(ctx, ma, marge + columna * ample,
+        56 + fila * alcada_fila, ample, alcada_fila);
+    });
+  });
+  ctx.fillStyle = dades.resultat ? color_resultat(dades.resultat.tipus) : "#f6e7b8";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "700 16px system-ui, sans-serif";
+  ctx.fillText(dades.resultat ? TEXT_RESULTAT[dades.resultat.tipus] : TEXT_ESTAT[dades.estat],
+    amplada / 2, altura - 24, amplada - 28);
+}
+
+function dibuixar_seient(ctx, ma, x, y, amplada, altura) {
+  ctx.save();
+  ctx.translate(x, 0);
+  ctx.fillStyle = "rgba(4, 26, 16, 0.22)";
+  arrodonir_rect(ctx, 4, y + 3, amplada - 8, altura - 6, 12);
+  ctx.fill();
+  ctx.fillStyle = "#f6e7b8";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.font = "700 14px system-ui, sans-serif";
+  const nom = `${ma.nom}${ma.personalitat ? ` · ${ma.personalitat}` : ""}`;
+  ctx.fillText(`${nom} · ${ma.punts} punts${ma.ocultes ? " visibles" : ""}`,
+    12, y + 19, amplada - 24);
+  ctx.font = "500 12px system-ui, sans-serif";
+  if (ma.personalitat) {
+    const fixa = ma.personalitat === "PRUDENT" ? 10 : 50;
+    ctx.fillText(`Fixa ${fixa} · Aposta ${fitxes(ma.aposta_meitats)} · Saldo ${fitxes(ma.saldo_meitats)}`,
+      12, y + 39, amplada - 24);
+  }
+  const cartes = ma.cartes || [];
+  const ocultes = ma.ocultes || 0;
+  const total = cartes.length + ocultes;
+  const ample_carta = Math.max(24, Math.min(72,
+    (altura - 86) / 1.4, (amplada - 24) / Math.max(1, total) - 5));
+  const alt_carta = ample_carta * 1.4;
+  const posicions = calcular_posicions(total, amplada / 2, ample_carta, amplada - 24);
+  cartes.forEach((c, i) => dibuixar_carta(ctx, posicions[i], y + 55, c, ample_carta, alt_carta));
+  for (let i = 0; i < ocultes; i++) {
+    dibuixar_revers(ctx, posicions[cartes.length + i], y + 55, ample_carta, alt_carta);
+  }
+  const estats = { ESPERANT: "Esperant ronda", RETIRAT: "Retirat", EN_JOC: "En joc",
+    PLANTAT: "Plantat", PASSAT: "S'ha passat", RESOLT: "Ronda acabada" };
+  const text = ma.resultat ? TEXT_RESULTAT[ma.resultat.tipus] : estats[ma.estat];
+  if (text) {
+    ctx.fillStyle = ma.resultat ? color_resultat(ma.resultat.tipus) : "#cfe3d6";
+    ctx.textAlign = "center";
+    ctx.font = "600 12px system-ui, sans-serif";
+    ctx.fillText(text, amplada / 2, y + altura - 13, amplada - 24);
+  }
+  ctx.restore();
 }
 
 function preparar_lienzo(canvas) {

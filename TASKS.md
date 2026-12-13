@@ -230,7 +230,7 @@ saldos, cartes ni les regles anteriors.
   que amb 0 bots els camps anteriors són equivalents a v2 i només s'afegeix
   la llista buida; verificar cartes/resultats buits dels retirats.
 
-- [ ] **3.8 - Dibuix dels seients al Canvas.** Ampliar `src/static/render.js`
+- [x] **3.8 - Dibuix dels seients al Canvas.** Ampliar `src/static/render.js`
   per dibuixar cada seient amb nom, personalitat, cartes, punts, aposta fixa,
   saldo, resultat i marca de retirat, a partir de la vista pública.
   Requisits: RF-36, RNF-01, RNF-05. Escenari: GS-26. Dependència: 3.7.
@@ -554,3 +554,9 @@ Verificacio real: python -m pytest test -q -> 202 passed in 2.05s. git diff --ch
 RF-36/RNF-02/03, GS-22/25/27/28/29/30. Camp bots ordenat per seient amb nom, personalitat, cartes publiques, aposta activa, saldo, resultat i comptadors. Sense bots la llista es buida; camps v2 es conserven. Retirats mostren cartes/aposta0/resultatnull i no consumeixen baralla. Proves de52->44/46cartes, crupier encara ocult, sessions independents i reinici. Contracte de proves anteriors ampliat nomes amb bots.
 
 Verificacio real: python -m pytest test -q -> 204 passed in 2.28s. git diff --check sense errors.
+
+### Tasca 3.8 - continuacio amb Codex
+
+RF-36/RNF-01/05, GS-26. Canvas amb seients per crupier, bots i huma; mostra nom, personalitat, punts, cartes publiques, aposta fixa/activa, saldo i resultat o retirada. Layout desktop amb bots en columnes i mobil amb files llegibles. Zero bots conserva el dibuix v2. Playwright real a1280x720/390x844 amb2bots: cap errorJS, scrollWidth390 i captura amb natural del crupier, derrotaPRUDENT i empatnaturalAGRESSIU coherents amb API. Captures fora del repositori. Resum textual i selector es completen a3.8b.
+
+Verificacio real: python -m pytest test -q -> 204 passed in 2.08s. git diff --check sense errors.

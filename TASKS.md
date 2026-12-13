@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1 i 1.2 s'han
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2 i 1.3 s'han
 implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -301,9 +301,9 @@ Limitacions o incidències pendents: el repartiment inicial, l'ordre de torns, l
 
 ```text
 Tasca: 1.3 - Sessions i vista pública
-Fitxers i comportament modificats: src/sessions.py (Sessio amb identificador opac, revisio, bloqueig RLock per sessió i camp ronda pendent; MagatzemSessions en memòria amb creació sota bloqueig i consulta per identificador); src/app.py (correcció de SECRET_KEY amb comprovació explícita de None en lloc de setdefault, magatzem a app.extensions, GET /api/estat que crea o recupera la sessió, cookie sessio HttpOnly/SameSite=Lax i vista pública serialitzada); test/test_sessions.py (9 proves noves).
-Requisits i escenaris verificats: RNF-02 (la vista pública no inclou baralla, pals ni cartes ocultes), RNF-03 (sessions aïllades per cookie i recuperació de l'estat en recarregar), RNF-04 (no existeix cap ruta de baralla controlada) i RNF-07 (infraestructura de revisió i bloqueig per sessió); GS-09 per aïllament, recuperació i absència d'endpoint de baralla, i GS-02 pel que fa a la vista pública inicial. Es verifica que SECRET_KEY no queda a None després de create_app.
-Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_sessions.py -q -> 9 passed in 0.24s, 0 errors. python -m pytest test -q -> 25 passed in 0.55s, 0 errors.
+Fitxers i comportament modificats: src/sessions.py (Sessio amb identificador opac, revisio, bloqueig RLock per sessió i camp ronda pendent; MagatzemSessions en memòria amb creació sota bloqueig i consulta per identificador); src/app.py (correcció de SECRET_KEY amb comprovació explícita de None en lloc de setdefault, magatzem a app.extensions, GET /api/estat que crea o recupera la sessió, cookie sessio HttpOnly/SameSite=Lax i vista pública serialitzada); test/test_sessions.py (10 proves noves).
+Requisits i escenaris verificats: RNF-02 (la vista pública no inclou baralla, pals ni cartes ocultes), RNF-03 (sessions aïllades per cookie i recuperació de l'estat en recarregar, inclosa una revisió no nul·la), RNF-04 (no existeix cap ruta de baralla controlada) i RNF-07 (infraestructura de revisió i bloqueig per sessió); GS-09 per aïllament, recuperació i absència d'endpoint de baralla, i GS-02 pel que fa a la vista pública inicial. Es verifica que SECRET_KEY no queda a None després de create_app.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_sessions.py -q -> 10 passed in 0.38s, 0 errors. python -m pytest test -q -> 26 passed in 0.37s, 0 errors.
 Comprovacions manuals i resultat: no aplicable en aquesta tasca; la cookie, l'aïllament i la serialització s'han comprovat amb el client de proves de Flask i inspecció del JSON. No s'ha arrencat el navegador perquè la ronda i la representació Canvas corresponen a tasques posteriors.
 Limitacions o incidències pendents: la ronda, les cartes ocultes reals i les mutacions de revisió corresponen a la tasca 1.4; el bloqueig per sessió ja existeix però la seva prova de concurrència completa s'abordarà quan hi hagi mutacions.
 ```

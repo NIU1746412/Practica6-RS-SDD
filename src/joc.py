@@ -86,6 +86,36 @@ class Ronda:
             self.jugador.append(self.baralla.extreure())
             self.crupier.append(self.baralla.extreure())
 
+    def punts_jugador(self):
+        return calcular_punts(self.jugador)
+
+    def punts_crupier(self):
+        return calcular_punts(self.crupier)
+
+    def _jugar_crupier(self):
+        while self.punts_crupier() < 17:
+            self.crupier.append(self.baralla.extreure())
+
+    def resoldre(self):
+        if self.estat == "RESOLTA":
+            return
+
+        self.ocultes = 0
+        if self.punts_jugador() > 21:
+            self.resultat = "derrota"
+        else:
+            self._jugar_crupier()
+            punts_jugador = self.punts_jugador()
+            punts_crupier = self.punts_crupier()
+            if punts_crupier > 21 or punts_jugador > punts_crupier:
+                self.resultat = "victoria"
+            elif punts_jugador == punts_crupier:
+                self.resultat = "empat"
+            else:
+                self.resultat = "derrota"
+
+        self.estat = "RESOLTA"
+
     def vista_publica(self):
         if self.ocultes:
             cartes_visibles = self.crupier[: -self.ocultes]

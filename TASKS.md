@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3 i 1.4
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4 i 1.5
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -41,7 +41,7 @@ s'han implementat i verificat amb pytest; la resta de tasques continuen pendents
   Escenaris: GS-02, GS-08 (iniciar), GS-18 (format).
   Dependència: 1.3. Verificació: pytest d'èxit, errors sense canvis i doble inici.
 
-- [ ] **1.5 - Torn automàtic i comparador.** Implementar al motor crupier
+- [x] **1.5 - Torn automàtic i comparador.** Implementar al motor crupier
   fins a 17, 17 suau, excés, comparació i resultat únic, encara sense naturals.
   Requisits: RF-06 (resolució), RF-08, RF-09, RF-10.
   Escenaris: GS-05, GS-06. Dependència: 1.4.
@@ -328,4 +328,15 @@ Requisits i escenaris verificats: revisada la concordança de RF-02, RF-04, RF-1
 Comandes i resultat real (nombre de proves / errors): python -m pytest test -q -> 39 passed in 0.58s, 0 errors. git diff --check -> sense eixides (codi 0) després de la correcció; abans detectava src/joc.py:111: new blank line at EOF.
 Comprovacions manuals i resultat: no aplicable; revisió de codi i del JSON amb el client de proves de Flask. No s'ha arrencat el navegador.
 Limitacions o incidències pendents: cap incidència a la tasca 1.4. Sense commit ni push per instrucció; tasques 1.5 i posteriors continuen pendents.
+```
+
+### Tasca 1.5
+
+```text
+Tasca: 1.5 - Torn automàtic i comparador
+Fitxers i comportament modificats: src/joc.py (mètodes punts_jugador i punts_crupier, torn intern _jugar_crupier que demana mentre el total és inferior a 17 i es planta amb 17 o més inclòs el 17 suau, i resoldre que revela la carta oculta, resol l'excés del jugador com a derrota sense demanar al crupier, compara les mans i fixa un resultat únic amb estat RESOLTA); test/test_torn_automatic.py (10 proves noves). No s'ha tocat cap ruta HTTP ni s'ha implementat apostes ni naturals.
+Requisits i escenaris verificats: RF-06 (jugador passat: es revela la mà del crupier i es resol derrota sense donar-li cartes), RF-08 (crupier demana fins a 17 i es planta amb 17 dur o suau), RF-09 (victòria per excés del crupier o més punts, empat amb els mateixos punts i derrota amb menys) i RF-10 pel que fa al motor (estat RESOLTA, mans finals visibles i resultat victoria/derrota/empat; el missatge textual Has guanyat/Has perdut/Empat correspon a la UI de la tasca 1.7). GS-05 verificat amb les quatre files (crupier 18 amb 1 carta demanada; A,6=17 suau amb 0; 10,7=17 amb 0; A,5,K,2=18 amb 2) i GS-06 amb les quatre files (18-22 victòria, 20-18 victòria, 18-18 empat, 18-20 derrota). Comprovada també la resolució única: repetir resoldre no torna a demanar ni canvia el resultat.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_torn_automatic.py -q -> 10 passed in 0.27s, 0 errors. python -m pytest test -q -> 49 passed in 0.66s, 0 errors. git diff --check -> sense eixides (codi 0).
+Comprovacions manuals i resultat: no aplicable en aquesta tasca; el motor s'ha verificat amb pytest i baralles deterministes injectades. No s'ha arrencat el navegador perquè la representació Canvas correspon a la tasca 1.7.
+Limitacions o incidències pendents: les accions del jugador (demanar i plantar-se), la nova ronda i els endpoints /api/demanar, /api/plantar i /api/nova-ronda corresponen a la tasca 1.6; els missatges textuals del resultat i el Canvas corresponen a la tasca 1.7. Sense commit ni push per instrucció.
 ```

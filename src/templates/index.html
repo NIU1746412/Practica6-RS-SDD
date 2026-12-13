@@ -17,6 +17,7 @@
 
         <p id="resum">Taula preparada. Encara no s'ha repartit cap carta.</p>
         <p id="resultat" aria-live="polite"></p>
+        <p id="error" role="status"></p>
 
         <div role="group" aria-label="Controls de la ronda">
             <button type="button" id="boto-repartir">Repartir</button>
@@ -29,6 +30,6 @@
             <button type="button" id="boto-regles" aria-expanded="false">Regles</button>
         </div>
     </main>
-    <script type="module" src="{{ url_for('static', filename='render.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='joc.js') }}"></script>
 </body>
 </html>

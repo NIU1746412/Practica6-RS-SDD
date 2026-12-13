@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6 i 1.7
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7 i 1.7b
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -61,7 +61,7 @@ s'han implementat i verificat amb pytest; la resta de tasques continuen pendents
   Escenaris: GS-01, GS-02, GS-06. Dependència: 1.6.
   Verificació: pytest existent i inspecció manual amb estats controlats de proves.
 
-- [ ] **1.7b - Transport HTTP i controls.** Crear `src/static/api.js` i
+- [x] **1.7b - Transport HTTP i controls.** Crear `src/static/api.js` i
   `src/static/joc.js`: carregar estat, enviar revisió, connectar botons,
   bloquejar peticions en curs i mostrar errors HTTP o de xarxa sense inventar
   un resultat local. Davant una resposta perduda, consultar estat per recuperar-se.
@@ -366,3 +366,18 @@ Limitacions o incidències pendents: el transport HTTP, els controls i l'adaptac
 ### Comprovacio visual de Codex - tasca 1.7
 
 Playwright extern amb Chrome existent (Browser plugin not available), http://localhost:5000, viewport 1280x720. Verificades identitat de pagina Blackjack, contingut visible, ausencia de pagina en blanc o overlay, i consola sense errors. S ha cridat renderitzar amb les vistes publiques reals de PREPARADA i TORN_JUGADOR obtingudes de Flask: taula verda, cartes llegibles, punts i revers del crupier visibles. Captura guardada fora del repositori. Els controls HTTP i el resum textual encara corresponen a 1.7b/1.7c.
+
+### Tasca 1.7b
+
+```text
+Tasca: 1.7b - Transport HTTP i controls
+Fitxers i comportament modificats: src/static/api.js (transport fetch same-origin; GET /api/estat amb cache no-store; POST /api/ronda, /api/demanar, /api/plantar i /api/nova-ronda amb {revisio}; ErrorApi amb tipus xarxa/http/resposta i estat HTTP; lectura i validació del JSON); src/static/joc.js (entrada del navegador: importa renderitzar i l'API, carrega l'estat inicial automàticament en mòdul, connecta els quatre botons, bloqueja controls durant la petició, desactiva Repartir fora de PREPARADA, Demanar fora de TORN_JUGADOR o amb 21+, Plantar fora de TORN_JUGADOR i Nova ronda fora de RESOLTA, actualitza resum/resultat textual i recupera l'estat amb GET després d'una resposta perduda o un 409, sense mutar l'estat local optimistament); src/templates/index.html (carrega joc.js com a mòdul d'entrada i afegeix la regió d'estat d'errors); src/static/estil.css (estil de la regió d'errors); test/test_render.py (proves d'integració dels mòduls i servei estàtic).
+Requisits i escenaris verificats: RF-05 (demanar només disponible amb menys de 21), RF-07 (plantar-se disponible a TORN_JUGADOR), RF-11 (Nova ronda només a RESOLTA), RF-13 (controls desactivats segons l'estat i recuperació davant 409), RNF-07 (bloqueig de controls durant la petició, una sola mutació per clic i revisió de l'últim estat); GS-04 a GS-08 coberts pel flux HTTP i pels controls; el resultat textual Has guanyat/Has perdut/Empat i el resum s'actualitzen a partir del JSON. No s'ha implementat Regles (1.8), adaptació de viewports (1.7c), apostes ni bots.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_render.py -q -> 2 failed i 2 passed abans d'implementar (enllaç a joc.js i mòduls absents); després de l'ajust de la prova de 1.7, 3 passed in 0.30s, 0 errors. python -m pytest test -q -> 86 passed in 1.26s, 0 errors. git diff --check -> sense eixides (codi 0).
+Comprovacions manuals i resultat: no s'ha pogut executar el navegador dins del contenidor (sense navegador, node, Playwright ni Selenium). El smoke de càrrega, recàrrega, doble clic i fallada de xarxa queda delegat a Codex. La lògica de recuperació es limita a tornar a consultar GET /api/estat i representar el JSON retornat; no s'inventa cap estat.
+Limitacions o incidències pendents: la comprovació visual i la simulació de xarxa al navegador queden pendents del smoke de Codex; l'adaptació de viewports i el resum textual complet corresponen a 1.7c. Sense commit ni push per instrucció.
+```
+
+### Smoke de Codex - tasca 1.7b
+
+Playwright extern i Chrome existent, http://localhost:5000, 1280x720. Flux real amb botons: Repartir -> Demanar -> Plantar -> RESOLTA amb missatge -> Nova ronda -> PREPARADA. Verificats recarrega amb resultat conservat, doble clic amb una sola revisio addicional i resposta perduda simulada despres que el servidor apliqui iniciar: el client recupera TORN_JUGADOR amb GET sense tornar a repartir. Sense errors JavaScript ni overlay; captura fora del repositori. Proves de viewports i accessibilitat detallada a 1.7c.

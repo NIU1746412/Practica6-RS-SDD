@@ -61,6 +61,12 @@ p {
     font-weight: 600;
 }
 
+#error {
+    min-height: 1.5em;
+    color: #ffb4a8;
+    font-weight: 600;
+}
+
 div[role="group"] {
     display: flex;
     flex-wrap: wrap;

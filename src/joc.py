@@ -180,6 +180,18 @@ class Bot:
         self.comptadors[camp[self.resultat["tipus"]]] += 1
         self.estat = "RESOLT"
 
+    def vista_publica(self):
+        return {
+            "seient": self.seient, "nom": self.nom,
+            "personalitat": self.personalitat, "estat": self.estat,
+            "cartes": [c.a_diccionari() for c in self.cartes],
+            "punts": calcular_punts(self.cartes),
+            "aposta_meitats": self.aposta_meitats,
+            "saldo_meitats": self.saldo_meitats,
+            "resultat": dict(self.resultat) if self.resultat else None,
+            "comptadors": dict(self.comptadors),
+        }
+
 
 class Estadistiques:
     def __init__(self):

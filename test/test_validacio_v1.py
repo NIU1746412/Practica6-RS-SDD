@@ -15,10 +15,9 @@ CAMPS_CONTRACTE = {
     "aposta_meitats",
     "estadistiques",
     "historial",
-}
-CAMPS_FUTURS = {
     "bots",
 }
+CAMPS_FUTURS = set()
 
 
 def _cartes(valors):

@@ -221,7 +221,7 @@ saldos, cartes ni les regles anteriors.
   Dependència: 3.5. Verificació: pytest HTTP de totes les files invàlides i de
   la doble petició amb la mateixa revisió.
 
-- [ ] **3.7 - Vista pública ampliada.** Afegir la llista `bots` ordenada per
+- [x] **3.7 - Vista pública ampliada.** Afegir la llista `bots` ordenada per
   seient amb els camps de la secció 11.2, buida amb 0 bots, sense enviar mai
   cartes del crupier ocultes ni la baralla pendent.
   Requisits: RF-36 (dades), RNF-02, RNF-03.
@@ -548,3 +548,9 @@ Verificacio real: python -m pytest test -q -> 192 passed in 1.98s. git diff --ch
 RF-28/29/30, GS-21/29/30 i RNF-03/07. POST /api/taula nomes en PREPARADA amb enter0..2, revisio i bloqueig. Errors400/409 en ordre, mateix nombre incrementa revisio sense recarregar bots. Proves de booleans/decimals/null/text/llista invalids, conservacio al ocultar/reactivar i dues peticions simultanies amb un unic exit. Configuracio prohibida a TORN_JUGADOR i RESOLTA.
 
 Verificacio real: python -m pytest test -q -> 202 passed in 2.05s. git diff --check sense errors.
+
+### Tasca 3.7 - continuacio amb Codex
+
+RF-36/RNF-02/03, GS-22/25/27/28/29/30. Camp bots ordenat per seient amb nom, personalitat, cartes publiques, aposta activa, saldo, resultat i comptadors. Sense bots la llista es buida; camps v2 es conserven. Retirats mostren cartes/aposta0/resultatnull i no consumeixen baralla. Proves de52->44/46cartes, crupier encara ocult, sessions independents i reinici. Contracte de proves anteriors ampliat nomes amb bots.
+
+Verificacio real: python -m pytest test -q -> 204 passed in 2.28s. git diff --check sense errors.

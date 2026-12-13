@@ -224,11 +224,14 @@ def vista_publica(sessio):
         dades["saldo_meitats"] = sessio.saldo_meitats
         dades["estadistiques"] = sessio.estadistiques.a_diccionari()
         dades["historial"] = list(sessio.historial)
+        dades["bots"] = [b.vista_publica() for b in sessio.bots_habilitats()]
         return dades
-    return vista_inicial(
+    dades = vista_inicial(
         sessio.revisio, sessio.saldo_meitats, sessio.estadistiques,
         sessio.historial,
     )
+    dades["bots"] = [b.vista_publica() for b in sessio.bots_habilitats()]
+    return dades
 
 
 def vista_inicial(revisio=0, saldo_meitats=2000, estadistiques=None, historial=None):

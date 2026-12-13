@@ -15,12 +15,14 @@
 body {
     margin: 0;
     min-height: 100vh;
+    overflow-x: hidden;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
     background: radial-gradient(circle at 50% 0%, var(--fons-alt) 0%, var(--fons) 62%);
     color: var(--text);
 }
 
 main {
+    width: 100%;
     max-width: 960px;
     margin: 0 auto;
     padding: 1rem;
@@ -38,6 +40,7 @@ canvas {
     display: block;
     width: 100%;
     max-width: 100%;
+    aspect-ratio: 16 / 9;
     height: auto;
     border: 1px solid rgba(216, 178, 90, 0.35);
     border-radius: 1rem;
@@ -98,4 +101,29 @@ button:focus-visible,
 canvas:focus-visible {
     outline: 3px solid var(--accent-fort);
     outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+    main {
+        padding: 0.75rem;
+    }
+
+    h1 {
+        margin: 0 0 0.6rem;
+    }
+
+    canvas {
+        aspect-ratio: 4 / 5;
+        border-radius: 0.75rem;
+    }
+
+    div[role="group"] {
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+    }
+
+    button {
+        flex: 1 1 auto;
+        padding: 0.65rem 0.75rem;
+    }
 }

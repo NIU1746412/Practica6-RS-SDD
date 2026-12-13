@@ -29,3 +29,15 @@ def test_els_moduls_de_transport_i_joc_es_serveixen(client):
         assert resposta.status_code == 200
         assert "javascript" in resposta.mimetype
         assert resposta.get_data(as_text=True).strip()
+
+
+def test_la_interficie_inclou_regions_amb_etiquetes_i_aria_live(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert 'role="img"' in html
+    assert 'aria-label="Taula de blackjack"' in html
+    assert 'aria-live="polite"' in html
+    assert 'aria-atomic="true"' in html
+    assert 'aria-label="Controls de la ronda"' in html
+    for etiqueta in ("Repartir", "Demanar", "Plantar-se", "Nova ronda"):
+        assert etiqueta in html

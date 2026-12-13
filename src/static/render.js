@@ -1,10 +1,5 @@
-const AMPLADA = 960;
-const ALTURA = 540;
-const AMPLADA_CARTA = 92;
-const ALTURA_CARTA = 128;
-const RADI_CARTA = 10;
-const Y_CRUPIER = 96;
-const Y_JUGADOR = 376;
+const AMPLADA_FALLBACK = 960;
+const ALTURA_FALLBACK = 540;
 
 const SIMBOLS_PAL = {
   cors: "\u2665",
@@ -32,47 +27,194 @@ const TEXT_MOTIU = {
   comparacio: "Per comparaci\u00f3",
 };
 
+let ultimes_dades = null;
+let frame_redimensionament = 0;
+let observador_instalat = false;
+
 export function renderitzar(dades) {
+  ultimes_dades = dades;
+  dibuixar(dades);
+  instal_lar_redimensionament();
+}
+
+function dibuixar(dades) {
   const canvas = document.getElementById("taula");
   if (!canvas) {
     return;
   }
 
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
+  const context = preparar_lienzo(canvas);
+  if (!context) {
     return;
   }
 
+  const { ctx, amplada, altura } = context;
   const estat = dades && dades.estat ? dades.estat : "PREPARADA";
   const jugador = (dades && dades.jugador) || {};
   const crupier = (dades && dades.crupier) || {};
   const resultat = dades ? dades.resultat : null;
   const ocultes = crupier.ocultes || 0;
+  const cartes_jugador = jugador.cartes || [];
+  const cartes_crupier = crupier.cartes || [];
+  const disposicio = calcular_disposicio(
+    amplada,
+    altura,
+    cartes_jugador.length,
+    cartes_crupier.length + ocultes
+  );
 
-  ctx.clearRect(0, 0, AMPLADA, ALTURA);
-  dibuixar_fons(ctx);
-  dibuixar_capcalera(ctx, estat);
+  ctx.clearRect(0, 0, amplada, altura);
+  dibuixar_fons(ctx, amplada, altura, disposicio.marge);
+  dibuixar_capcalera(ctx, estat, amplada, disposicio);
+
   dibuixar_ma(ctx, {
     etiqueta: "Crupier",
-    cartes: crupier.cartes || [],
+    cartes: cartes_crupier,
     ocultes,
     punts: crupier.punts || 0,
-    y_cartes: Y_CRUPIER,
+    y_cartes: disposicio.y_crupier_cartes,
     punts_visibles: ocultes > 0,
+    disposicio,
   });
   dibuixar_ma(ctx, {
     etiqueta: "Tu",
-    cartes: jugador.cartes || [],
+    cartes: cartes_jugador,
     ocultes: 0,
     punts: jugador.punts || 0,
-    y_cartes: Y_JUGADOR,
+    y_cartes: disposicio.y_jugador_cartes,
     punts_visibles: false,
+    disposicio,
   });
 
   if (resultat && resultat.tipus) {
-    dibuixar_resultat(ctx, resultat);
+    dibuixar_resultat(ctx, resultat, amplada, altura, disposicio);
   } else {
-    dibuixar_estat_central(ctx, estat);
+    dibuixar_estat_central(ctx, estat, amplada, disposicio);
+  }
+}
+
+function preparar_lienzo(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    return null;
+  }
+
+  const rectangle = canvas.getBoundingClientRect
+    ? canvas.getBoundingClientRect()
+    : { width: AMPLADA_FALLBACK, height: ALTURA_FALLBACK };
+  const amplada = Math.max(1, Math.round(rectangle.width) || AMPLADA_FALLBACK);
+  const altura = Math.max(1, Math.round(rectangle.height) || ALTURA_FALLBACK);
+  const densitat =
+    typeof window !== "undefined" && window.devicePixelRatio
+      ? window.devicePixelRatio
+      : 1;
+
+  const amplada_real = Math.round(amplada * densitat);
+  const altura_real = Math.round(altura * densitat);
+
+  if (canvas.width !== amplada_real || canvas.height !== altura_real) {
+    canvas.width = amplada_real;
+    canvas.height = altura_real;
+  }
+
+  ctx.setTransform(densitat, 0, 0, densitat, 0, 0);
+  return { ctx, amplada, altura };
+}
+
+function calcular_disposicio(amplada, altura, total_jugador, total_crupier) {
+  const marge = limitar(amplada * 0.045, 12, 44);
+  const marge_superior = limitar(altura * 0.045, 10, 34);
+  const alcada_capcalera = limitar(altura * 0.085, 28, 44);
+  const separacio = limitar(altura * 0.025, 7, 18);
+  const alcada_etiqueta = limitar(altura * 0.045, 16, 24);
+  const espai_central = limitar(altura * 0.14, 38, 88);
+  const amplada_disponible = amplada - marge * 2;
+  const alcada_disponible =
+    (altura -
+      marge_superior * 2 -
+      alcada_capcalera -
+      separacio * 3 -
+      alcada_etiqueta * 2 -
+      espai_central) /
+    2;
+  const total_max = Math.max(total_jugador, total_crupier);
+
+  const amplada_maxima = Math.min(
+    amplada_disponible * 0.19,
+    alcada_disponible / 1.4,
+    100
+  );
+  let amplada_carta = Math.max(30, amplada_maxima);
+
+  if (total_max > 0) {
+    const separacio_carta = Math.min(10, amplada_disponible * 0.02);
+    const per_carta =
+      (amplada_disponible - separacio_carta * (total_max - 1)) / total_max;
+    amplada_carta = Math.min(amplada_carta, per_carta);
+  }
+
+  amplada_carta = Math.max(24, amplada_carta);
+  const alcada_carta = amplada_carta * 1.4;
+
+  const y_crupier_etiqueta =
+    marge_superior + alcada_capcalera + separacio + alcada_etiqueta / 2;
+  const y_crupier_cartes =
+    y_crupier_etiqueta + alcada_etiqueta / 2 + separacio;
+  const y_jugador_cartes = altura - marge_superior - alcada_carta;
+  const y_jugador_etiqueta =
+    y_jugador_cartes - separacio - alcada_etiqueta / 2;
+
+  return {
+    amplada,
+    altura,
+    marge,
+    marge_superior,
+    alcada_capcalera,
+    alcada_etiqueta,
+    espai_central,
+    amplada_disponible,
+    amplada_carta,
+    alcada_carta,
+    y_crupier_etiqueta,
+    y_crupier_cartes,
+    y_jugador_etiqueta,
+    y_jugador_cartes,
+  };
+}
+
+function instal_lar_redimensionament() {
+  if (observador_instalat || typeof window === "undefined") {
+    return;
+  }
+
+  observador_instalat = true;
+
+  const reprogramar = () => {
+    if (ultimes_dades === null) {
+      return;
+    }
+    if (frame_redimensionament && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(frame_redimensionament);
+    }
+    const executar = () => {
+      frame_redimensionament = 0;
+      dibuixar(ultimes_dades);
+    };
+    if (typeof requestAnimationFrame === "function") {
+      frame_redimensionament = requestAnimationFrame(executar);
+    } else {
+      executar();
+    }
+  };
+
+  window.addEventListener("resize", reprogramar);
+
+  if (typeof ResizeObserver !== "undefined") {
+    const canvas = document.getElementById("taula");
+    if (canvas) {
+      const observador = new ResizeObserver(reprogramar);
+      observador.observe(canvas);
+    }
   }
 }
 
@@ -80,95 +222,170 @@ if (typeof window !== "undefined") {
   window.renderitzar = renderitzar;
 }
 
-function dibuixar_fons(ctx) {
-  const gradient = ctx.createRadialGradient(480, 230, 60, 480, 270, 620);
+function dibuixar_fons(ctx, amplada, altura, marge) {
+  const gradient = ctx.createRadialGradient(
+    amplada / 2,
+    altura * 0.42,
+    altura * 0.12,
+    amplada / 2,
+    altura * 0.5,
+    Math.max(amplada, altura) * 0.75
+  );
   gradient.addColorStop(0, "#1d6f48");
   gradient.addColorStop(0.55, "#115536");
   gradient.addColorStop(1, "#07301f");
   ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, AMPLADA, ALTURA);
+  ctx.fillRect(0, 0, amplada, altura);
 
   ctx.strokeStyle = "rgba(216, 178, 90, 0.55)";
   ctx.lineWidth = 3;
-  arrodonir_rect(ctx, 18, 18, AMPLADA - 36, ALTURA - 36, 26);
+  arrodonir_rect(
+    ctx,
+    marge * 0.5,
+    marge * 0.5,
+    amplada - marge,
+    altura - marge,
+    26
+  );
   ctx.stroke();
 
   ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
   ctx.lineWidth = 2;
-  arrodonir_rect(ctx, 30, 30, AMPLADA - 60, ALTURA - 60, 20);
+  arrodonir_rect(
+    ctx,
+    marge * 0.75,
+    marge * 0.75,
+    amplada - marge * 1.5,
+    altura - marge * 1.5,
+    20
+  );
   ctx.stroke();
 }
 
-function dibuixar_capcalera(ctx, estat) {
+function dibuixar_capcalera(ctx, estat, amplada, disposicio) {
+  const mida_titol = limitar(amplada * 0.032, 18, 28);
+  const mida_estat = limitar(amplada * 0.017, 12, 15);
+  const alcada_insignia = limitar(disposicio.alcada_capcalera * 0.78, 26, 36);
+  const y = disposicio.marge_superior + alcada_insignia / 2;
+
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f6e7b8";
-  ctx.font = "700 28px system-ui, sans-serif";
-  ctx.fillText("BLACKJACK", 48, 40);
+  ctx.font = `700 ${mida_titol}px system-ui, sans-serif`;
+  ctx.fillText("BLACKJACK", disposicio.marge, y + 1);
 
   const text = TEXT_ESTAT[estat] || estat;
-  ctx.font = "600 15px system-ui, sans-serif";
-  const amplada = ctx.measureText(text).width + 34;
-  const x = AMPLADA - 48 - amplada;
-  const y = 22;
-  const altura = 34;
+  ctx.font = `600 ${mida_estat}px system-ui, sans-serif`;
+  const amplada_text = ctx.measureText(text).width;
+  const amplada_insignia = Math.min(
+    amplada_text + 30,
+    disposicio.amplada_disponible * 0.55
+  );
+  const x = amplada - disposicio.marge - amplada_insignia;
 
   ctx.fillStyle = color_estat(estat);
-  arrodonir_rect(ctx, x, y, amplada, altura, 17);
+  arrodonir_rect(
+    ctx,
+    x,
+    y - alcada_insignia / 2,
+    amplada_insignia,
+    alcada_insignia,
+    alcada_insignia / 2
+  );
   ctx.fill();
 
   ctx.fillStyle = "#0b2417";
   ctx.textAlign = "center";
-  ctx.fillText(text, x + amplada / 2, y + altura / 2 + 1);
+  ctx.fillText(text, x + amplada_insignia / 2, y + 1);
 }
 
 function dibuixar_ma(ctx, opcions) {
-  const { etiqueta, cartes, ocultes, punts, y_cartes, punts_visibles } = opcions;
-  const y_etiqueta = y_cartes - 24;
-  const centre_y = y_cartes + ALTURA_CARTA / 2;
+  const {
+    etiqueta,
+    cartes,
+    ocultes,
+    punts,
+    y_cartes,
+    punts_visibles,
+    disposicio,
+  } = opcions;
+  const y_etiqueta =
+    y_cartes < disposicio.altura / 2
+      ? disposicio.y_crupier_etiqueta
+      : disposicio.y_jugador_etiqueta;
+  const centre_y = y_cartes + disposicio.alcada_carta / 2;
+  const mida_etiqueta = limitar(disposicio.amplada * 0.022, 15, 20);
+  const x_etiqueta = disposicio.marge + 4;
 
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f6e7b8";
-  ctx.font = "700 20px system-ui, sans-serif";
-  ctx.fillText(etiqueta, 76, y_etiqueta);
+  ctx.font = `700 ${mida_etiqueta}px system-ui, sans-serif`;
+  ctx.fillText(etiqueta, x_etiqueta, y_etiqueta);
 
   const amplada_etiqueta = ctx.measureText(etiqueta).width;
   const text_punts = punts_visibles ? `${punts} punts visibles` : `${punts} punts`;
-  dibuixar_insignia_punts(ctx, text_punts, 76 + amplada_etiqueta + 16, y_etiqueta);
+  dibuixar_insignia_punts(
+    ctx,
+    text_punts,
+    x_etiqueta + amplada_etiqueta + 12,
+    y_etiqueta,
+    disposicio
+  );
 
   const total = cartes.length + ocultes;
   if (total === 0) {
+    const mida_buida = limitar(disposicio.amplada * 0.017, 13, 15);
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-    ctx.font = "500 15px system-ui, sans-serif";
-    ctx.fillText("Sense cartes", 76, centre_y);
+    ctx.font = `500 ${mida_buida}px system-ui, sans-serif`;
+    ctx.fillText("Sense cartes", x_etiqueta, centre_y);
     return;
   }
 
-  const posicions = calcular_posicions(total, AMPLADA / 2, 720);
+  const posicions = calcular_posicions(
+    total,
+    disposicio.amplada / 2,
+    disposicio.amplada_carta,
+    disposicio.amplada_disponible
+  );
+
   for (let i = 0; i < cartes.length; i += 1) {
-    dibuixar_carta(ctx, posicions[i], y_cartes, cartes[i]);
+    dibuixar_carta(
+      ctx,
+      posicions[i],
+      y_cartes,
+      cartes[i],
+      disposicio.amplada_carta,
+      disposicio.alcada_carta
+    );
   }
   for (let i = 0; i < ocultes; i += 1) {
-    dibuixar_revers(ctx, posicions[cartes.length + i], y_cartes);
+    dibuixar_revers(
+      ctx,
+      posicions[cartes.length + i],
+      y_cartes,
+      disposicio.amplada_carta,
+      disposicio.alcada_carta
+    );
   }
 }
 
-function dibuixar_insignia_punts(ctx, text, x, y) {
-  ctx.font = "600 14px system-ui, sans-serif";
-  const amplada = ctx.measureText(text).width + 24;
-  const altura = 26;
+function dibuixar_insignia_punts(ctx, text, x, y, disposicio) {
+  const mida = limitar(disposicio.amplada * 0.016, 12, 14);
+  ctx.font = `600 ${mida}px system-ui, sans-serif`;
+  const amplada = ctx.measureText(text).width + 22;
+  const altura = limitar(disposicio.alcada_etiqueta, 22, 28);
   const y_insignia = y - altura / 2;
 
   ctx.fillStyle = "rgba(4, 26, 16, 0.55)";
-  arrodonir_rect(ctx, x, y_insignia, amplada, altura, 13);
+  arrodonir_rect(ctx, x, y_insignia, amplada, altura, altura / 2);
   ctx.fill();
 
   ctx.strokeStyle = "rgba(246, 231, 184, 0.35)";
   ctx.lineWidth = 1;
-  arrodonir_rect(ctx, x, y_insignia, amplada, altura, 13);
+  arrodonir_rect(ctx, x, y_insignia, amplada, altura, altura / 2);
   ctx.stroke();
 
   ctx.fillStyle = "#f6e7b8";
@@ -177,148 +394,173 @@ function dibuixar_insignia_punts(ctx, text, x, y) {
   ctx.fillText(text, x + amplada / 2, y + 1);
 }
 
-function calcular_posicions(total, centre_x, amplada_disponible) {
+function calcular_posicions(total, centre_x, amplada_carta, amplada_disponible) {
   const posicions = [];
   if (total <= 0) {
     return posicions;
   }
 
-  const separacio_max = 24;
-  let pas = AMPLADA_CARTA + separacio_max;
+  let separacio = 16;
   if (total > 1) {
-    pas = Math.min(pas, (amplada_disponible - AMPLADA_CARTA) / (total - 1));
+    const separacio_disponible =
+      (amplada_disponible - amplada_carta * total) / (total - 1);
+    separacio = Math.max(0, Math.min(separacio, separacio_disponible));
   }
 
-  const amplada_total = AMPLADA_CARTA + (total - 1) * pas;
+  const amplada_total =
+    amplada_carta * total + separacio * (total - 1);
   const inici = centre_x - amplada_total / 2;
   for (let i = 0; i < total; i += 1) {
-    posicions.push(inici + i * pas);
+    posicions.push(inici + i * (amplada_carta + separacio));
   }
   return posicions;
 }
 
-function dibuixar_carta(ctx, x, y, carta) {
+function dibuixar_carta(ctx, x, y, carta, amplada, altura) {
   const valor = carta && carta.valor ? carta.valor : "?";
   const pal = carta && carta.pal ? carta.pal : "";
   const simbol = SIMBOLS_PAL[pal] || "";
   const color = PALS_VERMELLS.has(pal) ? "#b3261e" : "#1c2430";
+  const radi = Math.max(6, amplada * 0.11);
 
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
   ctx.shadowBlur = 10;
   ctx.shadowOffsetY = 6;
   ctx.fillStyle = "#fffdf7";
-  arrodonir_rect(ctx, x, y, AMPLADA_CARTA, ALTURA_CARTA, RADI_CARTA);
+  arrodonir_rect(ctx, x, y, amplada, altura, radi);
   ctx.fill();
   ctx.restore();
 
   ctx.strokeStyle = "rgba(24, 40, 30, 0.25)";
   ctx.lineWidth = 1.5;
-  arrodonir_rect(ctx, x + 1, y + 1, AMPLADA_CARTA - 2, ALTURA_CARTA - 2, RADI_CARTA);
+  arrodonir_rect(ctx, x + 1, y + 1, amplada - 2, altura - 2, radi);
   ctx.stroke();
 
   ctx.fillStyle = color;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.font = "700 26px Georgia, serif";
-  ctx.fillText(valor, x + 10, y + 8);
+  ctx.font = `700 ${limitar(amplada * 0.3, 16, 28)}px Georgia, serif`;
+  ctx.fillText(valor, x + amplada * 0.11, y + altura * 0.06);
 
-  ctx.font = "700 22px Georgia, serif";
-  ctx.fillText(simbol, x + 11, y + 38);
+  ctx.font = `700 ${limitar(amplada * 0.25, 13, 22)}px Georgia, serif`;
+  ctx.fillText(simbol, x + amplada * 0.12, y + altura * 0.27);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "700 44px Georgia, serif";
-  ctx.fillText(simbol, x + AMPLADA_CARTA / 2, y + ALTURA_CARTA / 2 + 10);
+  ctx.font = `700 ${limitar(amplada * 0.5, 22, 46)}px Georgia, serif`;
+  ctx.fillText(simbol, x + amplada / 2, y + altura * 0.52 + altura * 0.08);
 }
 
-function dibuixar_revers(ctx, x, y) {
+function dibuixar_revers(ctx, x, y, amplada, altura) {
+  const radi = Math.max(6, amplada * 0.11);
+
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
   ctx.shadowBlur = 10;
   ctx.shadowOffsetY = 6;
   ctx.fillStyle = "#173a63";
-  arrodonir_rect(ctx, x, y, AMPLADA_CARTA, ALTURA_CARTA, RADI_CARTA);
+  arrodonir_rect(ctx, x, y, amplada, altura, radi);
   ctx.fill();
   ctx.restore();
 
   ctx.save();
-  arrodonir_rect(ctx, x + 5, y + 5, AMPLADA_CARTA - 10, ALTURA_CARTA - 10, RADI_CARTA - 4);
+  arrodonir_rect(ctx, x + 5, y + 5, amplada - 10, altura - 10, Math.max(3, radi - 4));
   ctx.clip();
 
   ctx.strokeStyle = "rgba(124, 176, 235, 0.55)";
   ctx.lineWidth = 2;
-  for (let desplacament = -ALTURA_CARTA; desplacament < AMPLADA_CARTA + ALTURA_CARTA; desplacament += 14) {
+  const pas = Math.max(10, amplada * 0.15);
+  for (
+    let desplacament = -altura;
+    desplacament < amplada + altura;
+    desplacament += pas
+  ) {
     ctx.beginPath();
     ctx.moveTo(x + desplacament, y);
-    ctx.lineTo(x + desplacament - ALTURA_CARTA, y + ALTURA_CARTA);
+    ctx.lineTo(x + desplacament - altura, y + altura);
     ctx.stroke();
   }
   ctx.restore();
 
   ctx.strokeStyle = "rgba(214, 232, 255, 0.75)";
   ctx.lineWidth = 2;
-  arrodonir_rect(ctx, x + 5, y + 5, AMPLADA_CARTA - 10, ALTURA_CARTA - 10, RADI_CARTA - 4);
+  arrodonir_rect(ctx, x + 5, y + 5, amplada - 10, altura - 10, Math.max(3, radi - 4));
   ctx.stroke();
 
   ctx.fillStyle = "rgba(214, 232, 255, 0.9)";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "700 28px Georgia, serif";
-  ctx.fillText(SIMBOLS_PAL.piques, x + AMPLADA_CARTA / 2, y + ALTURA_CARTA / 2);
+  ctx.font = `700 ${limitar(amplada * 0.3, 16, 28)}px Georgia, serif`;
+  ctx.fillText(SIMBOLS_PAL.piques, x + amplada / 2, y + altura / 2);
 }
 
-function dibuixar_estat_central(ctx, estat) {
+function dibuixar_estat_central(ctx, estat, amplada, disposicio) {
   const text = TEXT_ESTAT[estat] || "";
   if (!text) {
     return;
   }
 
+  const y =
+    (disposicio.y_crupier_cartes +
+      disposicio.alcada_carta +
+      disposicio.y_jugador_etiqueta) /
+    2;
+
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "rgba(246, 231, 184, 0.72)";
-  ctx.font = "600 17px system-ui, sans-serif";
-  ctx.fillText(text, AMPLADA / 2, ALTURA / 2);
+  ctx.font = `600 ${limitar(amplada * 0.02, 14, 17)}px system-ui, sans-serif`;
+  ctx.fillText(text, amplada / 2, y);
 }
 
-function dibuixar_resultat(ctx, resultat) {
+function dibuixar_resultat(ctx, resultat, amplada, altura, disposicio) {
   const text = TEXT_RESULTAT[resultat.tipus] || "";
   if (!text) {
     return;
   }
 
   const color = color_resultat(resultat.tipus);
-  const amplada = 360;
-  const altura = resultat.motiu ? 92 : 74;
-  const centre_y = ALTURA / 2 + 10;
-  const x = AMPLADA / 2 - amplada / 2;
-  const y = centre_y - altura / 2;
+  const amplada_caixa = limitar(amplada * 0.7, 210, 360);
+  const alcada_caixa =
+    limitar(altura * 0.16, 70, 96) + (resultat.motiu ? 8 : 0);
+  const centre_y =
+    (disposicio.y_crupier_cartes +
+      disposicio.alcada_carta +
+      disposicio.y_jugador_etiqueta) /
+    2;
+  const x = amplada / 2 - amplada_caixa / 2;
+  const y = centre_y - alcada_caixa / 2;
 
   ctx.save();
   ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 8;
   ctx.fillStyle = "rgba(6, 24, 15, 0.82)";
-  arrodonir_rect(ctx, x, y, amplada, altura, 18);
+  arrodonir_rect(ctx, x, y, amplada_caixa, alcada_caixa, 18);
   ctx.fill();
   ctx.restore();
 
   ctx.strokeStyle = color;
   ctx.lineWidth = 3;
-  arrodonir_rect(ctx, x, y, amplada, altura, 18);
+  arrodonir_rect(ctx, x, y, amplada_caixa, alcada_caixa, 18);
   ctx.stroke();
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = color;
-  ctx.font = "800 30px system-ui, sans-serif";
-  ctx.fillText(text, AMPLADA / 2, y + (resultat.motiu ? 34 : altura / 2));
+  ctx.font = `800 ${limitar(amplada * 0.035, 20, 30)}px system-ui, sans-serif`;
+  ctx.fillText(
+    text,
+    amplada / 2,
+    y + (resultat.motiu ? alcada_caixa * 0.38 : alcada_caixa / 2)
+  );
 
   if (resultat.motiu) {
     const motiu = TEXT_MOTIU[resultat.motiu] || "";
     ctx.fillStyle = "rgba(246, 231, 184, 0.8)";
-    ctx.font = "600 15px system-ui, sans-serif";
-    ctx.fillText(motiu, AMPLADA / 2, y + 66);
+    ctx.font = `600 ${limitar(amplada * 0.017, 12, 15)}px system-ui, sans-serif`;
+    ctx.fillText(motiu, amplada / 2, y + alcada_caixa * 0.72);
   }
 }
 
@@ -340,6 +582,10 @@ function color_resultat(tipus) {
     return "#ff8a80";
   }
   return "#f2c14e";
+}
+
+function limitar(valor, minim, maxim) {
+  return Math.max(minim, Math.min(maxim, valor));
 }
 
 function arrodonir_rect(ctx, x, y, amplada, altura, radi) {

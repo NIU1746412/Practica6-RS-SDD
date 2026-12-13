@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7 i 1.7b
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b i 1.7c
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -69,7 +69,7 @@ s'han implementat i verificat amb pytest; la resta de tasques continuen pendents
   Escenaris: GS-04 a GS-08. Dependència: 1.7.
   Verificació: pytest existent i joc manual, doble clic i simulació de fallada de xarxa.
 
-- [ ] **1.7c - Adaptació i accés textual.** Adaptar Canvas i disposició als
+- [x] **1.7c - Adaptació i accés textual.** Adaptar Canvas i disposició als
   dos viewports; afegir resum textual, aria-live, etiquetes i focus visible.
   Requisits: RNF-05, RNF-06. Escenari: GS-17. Dependència: 1.7b.
   Verificació: comprovació manual de mides, focus i absència de filtració textual.
@@ -381,3 +381,18 @@ Limitacions o incidències pendents: la comprovació visual i la simulació de x
 ### Smoke de Codex - tasca 1.7b
 
 Playwright extern i Chrome existent, http://localhost:5000, 1280x720. Flux real amb botons: Repartir -> Demanar -> Plantar -> RESOLTA amb missatge -> Nova ronda -> PREPARADA. Verificats recarrega amb resultat conservat, doble clic amb una sola revisio addicional i resposta perduda simulada despres que el servidor apliqui iniciar: el client recupera TORN_JUGADOR amb GET sense tornar a repartir. Sense errors JavaScript ni overlay; captura fora del repositori. Proves de viewports i accessibilitat detallada a 1.7c.
+
+### Tasca 1.7c
+
+```text
+Tasca: 1.7c - Adaptacio i acces textual
+Fitxers i comportament modificats: src/static/render.js (renderitzar(dades) conservat; geometria i fonts calculades a partir de getBoundingClientRect i devicePixelRatio, mida de carta ajustada al nombre de cartes, redistribucio en resize/ResizeObserver, fons, capcalera, etiquetes, insignies, cartes, reversos, estat central i resultat adaptats a l'amplada i alcada reals); src/static/joc.js (resum textual ampliat amb valor i pal de cada carta visible, punts del jugador i del crupier, recompte de cartes ocultes sense cap valor real, i resultat amb motiu); src/templates/index.html (aria-atomic al resultat i aria-describedby del Canvas cap al resum); src/static/estil.css (aspect-ratio 16/9 i 4/5 en viewport estret, amplades flexibles, overflow-x contingut i focus visible conservat); test/test_render.py (4 proves d'integracio noves d'etiquetes/aria-live, resum visible i ocult, redimensionament real i adaptacio d'estil).
+Requisits i escenaris verificats: RNF-05 (taula i controls adaptats a 1280x720 i 390x844, Canvas redimensionat amb cartes llegibles, sense desplacament horitzontal) i RNF-06 (botons amb etiquetes, focus visible, resum textual de mans visibles i resultat amb aria-live). GS-17 cobert per la logica de presentacio; el resum nomes usa crupier.cartes i crupier.ocultes, mai la carta oculta real.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_render.py -q -> 4 failed i 3 passed abans d'implementar; despres de la implementacio, 7 passed in 0.37s, 0 errors. python -m pytest test -q -> 90 passed in 1.26s, 0 errors. git diff --check -> sense eixides (codi 0).
+Comprovacions manuals i resultat: no s'ha pogut executar cap navegador dins del contenidor (sense navegador, node, Playwright, Selenium ni motor JavaScript). La comprovacio visual a 1280x720 i 390x844, el focus amb Tab i l'absencia de solapaments/scroll horitzontal queden delegades al Playwright extern de Codex; no s'han inventat captures ni resultats.
+Limitacions o incidencies pendents: la validacio visual i d'accessibilitat al navegador queda pendent del Playwright de Codex. Sense commit ni push per instruccio.
+```
+
+### Validacio de Codex - tasca 1.7c
+
+Playwright extern i Chrome a 390x844 i 1280x720. ScrollWidth igual a viewport (390 i 1280); cartes i punts llegibles, sense solapaments; resum amb valors i pals visibles i una carta oculta. Tab mostra focus de 3px i el resultat es publica amb aria-live polite. Ronda completada per botons sense errors JavaScript. Captures fora del repositori. Retirades tres proves que nomes buscaven cadenes de funcions/propietats al JS/CSS: no demostraven comportament. Conservada prova del contracte HTML accessible. Suite final despres de la revisio: python -m pytest test -q -> 87 passed in 1.57s; git diff --check net.

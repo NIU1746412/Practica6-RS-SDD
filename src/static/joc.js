@@ -13,6 +13,18 @@ const TEXT_RESULTAT = {
   empat: "Empat",
 };
 
+const TEXT_MOTIU = {
+  exces: "per exc\u00e9s",
+  comparacio: "per comparaci\u00f3",
+};
+
+const NOM_PAL = {
+  cors: "cors",
+  diamants: "diamants",
+  piques: "piques",
+  trebols: "tr\u00e8bols",
+};
+
 const boto_repartir = document.getElementById("boto-repartir");
 const boto_demanar = document.getElementById("boto-demanar");
 const boto_plantar = document.getElementById("boto-plantar");
@@ -65,28 +77,60 @@ function actualitzar_resum(dades) {
     return;
   }
 
+  const jugador = dades.jugador || { cartes: [], punts: 0 };
+  const crupier = dades.crupier || { cartes: [], punts: 0, ocultes: 0 };
+
   if (dades.estat === "TORN_JUGADOR") {
-    const etiqueta_crupier =
-      dades.crupier.ocultes > 0 ? "punts visibles" : "punts";
+    const ma_jugador = descriure_ma(jugador.cartes);
     resum.textContent =
-      `El teu torn: ${dades.jugador.punts} punts. ` +
-      `Crupier: ${dades.crupier.punts} ${etiqueta_crupier}.`;
+      `El teu torn: ${jugador.punts} punts amb ${ma_jugador}. ` +
+      `Crupier: ${crupier.punts} punts visibles amb ` +
+      `${descriure_crupier(crupier)}.`;
     return;
   }
 
   if (dades.estat === "RESOLTA") {
     resum.textContent =
-      `Ronda resolta: ${dades.jugador.punts} punts enfront de ` +
-      `${dades.crupier.punts} del crupier.`;
+      `Ronda resolta: ${jugador.punts} punts amb ${descriure_ma(jugador.cartes)} ` +
+      `enfront de ${crupier.punts} punts del crupier amb ` +
+      `${descriure_crupier(crupier)}.`;
     return;
   }
 
   resum.textContent = "";
 }
 
+function descriure_carta(carta) {
+  if (!carta || !carta.valor) {
+    return "";
+  }
+
+  const pal = NOM_PAL[carta.pal] || carta.pal || "";
+  return pal ? `${carta.valor} de ${pal}` : `${carta.valor}`;
+}
+
+function descriure_ma(cartes) {
+  const descrites = (cartes || []).map(descriure_carta).filter(Boolean);
+  return descrites.length > 0 ? descrites.join(", ") : "cap carta";
+}
+
+function descriure_crupier(crupier) {
+  const visibles = descriure_ma(crupier.cartes);
+  const ocultes = crupier.ocultes || 0;
+  if (ocultes <= 0) {
+    return visibles;
+  }
+  const etiqueta = ocultes === 1 ? "carta oculta" : "cartes ocultes";
+  return `${visibles} i ${ocultes} ${etiqueta}`;
+}
+
 function actualitzar_resultat(dades) {
   if (dades.resultat && TEXT_RESULTAT[dades.resultat.tipus]) {
-    resultat.textContent = TEXT_RESULTAT[dades.resultat.tipus];
+    const motiu =
+      dades.resultat.motiu && TEXT_MOTIU[dades.resultat.motiu]
+        ? ` (${TEXT_MOTIU[dades.resultat.motiu]})`
+        : "";
+    resultat.textContent = `${TEXT_RESULTAT[dades.resultat.tipus]}${motiu}.`;
     return;
   }
   resultat.textContent = "";

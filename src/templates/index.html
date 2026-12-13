@@ -11,12 +11,13 @@
         <h1>Blackjack</h1>
 
         <canvas id="taula" width="960" height="540"
-                aria-label="Taula de blackjack" role="img">
+                aria-label="Taula de blackjack" aria-describedby="resum"
+                role="img">
             El teu navegador no pot mostrar el Canvas de la taula.
         </canvas>
 
         <p id="resum">Taula preparada. Encara no s'ha repartit cap carta.</p>
-        <p id="resultat" aria-live="polite"></p>
+        <p id="resultat" aria-live="polite" aria-atomic="true"></p>
         <p id="error" role="status"></p>
 
         <div role="group" aria-label="Controls de la ronda">

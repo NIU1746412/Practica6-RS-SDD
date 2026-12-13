@@ -34,6 +34,12 @@ tasca i les evidències a TASKS.md registren l'evolució real.
   a qualsevol mà sense natural, inclòs un 21 de tres o més cartes.
 - Saldo inicial: 1000 fitxes. Aposta: enter entre 10 i el saldo disponible.
   Es permet qualsevol enter d'aquest rang, inclosos senars.
+- L'aposta proposada s'edita al navegador: camp numèric i botons de fitxa
+  +10, +25 i +50; `Esborrar aposta` la deixa a 0. Seleccionar o esborrar
+  no modifica el saldo del servidor. La UI diferencia saldo actual de
+  saldo que quedaria si s'apostés l'import proposat. Només repartir cobra.
+  L'aposta proposada inicial i després de preparar una nova ronda és 10.
+  Amb 0 es pot editar però no repartir. La confirmació de reinici també la torna a 10.
 - Internament els imports s'expressen en mitges fitxes enteres per evitar
   errors de coma flotant; la interfície mostra fitxes (p. ex. 1015 o 1012,5).
   En aquest document les quantitats i exemples s'expressen en fitxes.
@@ -56,6 +62,21 @@ tasca i les evidències a TASKS.md registren l'evolució real.
   sessió és una altra acció: exigeix confirmació i restableix tot a l'inici.
   Reiniciar durant una ronda activa no està permès.
 
+### 2.1 Glossari
+
+| Terme | Significat |
+|---|---|
+| Sessió | Conjunt de rondes d'un navegador fins al reinici explícit o del servidor. |
+| Ronda | Repartiment, decisions i resolució única, amb liquidació a v2. |
+| Mà suau | Mà amb almenys un as valorat com a 11 sense superar 21. |
+| Natural | Dues cartes inicials que sumen 21; no equival a qualsevol 21. |
+| Aposta proposada | Import editable al navegador abans de repartir, encara no cobrat. |
+| Aposta activa | Import validat i descomptat pel servidor en iniciar la ronda. |
+| Retorn brut | Import que el servidor abona en resoldre, incloent la devolució de l'aposta. |
+| Benefici net de ronda | Retorn brut menys aposta activa. |
+| Balanç de sessió | Saldo actual menys 1000; durant una ronda inclou l'aposta ja descomptada. |
+| Revisió | Número creixent d'estat que invalida peticions antigues. |
+
 ## 3. Històries d'usuari
 
 | ID | Iteració | Història |
@@ -64,7 +85,7 @@ tasca i les evidències a TASKS.md registren l'evolució real.
 | US-02 | 1 | Com a jugador, vull demanar cartes o plantar-me per decidir el risc de la meva mà. |
 | US-03 | 1 | Com a jugador, vull veure els punts visibles i el resultat per entendre què passa. |
 | US-04 | 1 | Com a jugador, vull consultar les regles per aprendre a jugar. |
-| US-05 | 2 | Com a jugador, vull apostar fitxes virtuals i consultar el saldo per gestionar la sessió. |
+| US-05 | 2 | Com a jugador, vull compondre o corregir una aposta amb fitxes virtuals i consultar el saldo per gestionar la sessió. |
 | US-06 | 2 | Com a jugador, vull que es reconegui el blackjack natural per rebre el pagament corresponent. |
 | US-07 | 2 | Com a jugador, vull consultar estadístiques i historial per revisar els meus resultats. |
 | US-08 | 2 | Com a jugador, vull reiniciar amb confirmació per començar una sessió nova sense esborrar-la accidentalment. |
@@ -122,6 +143,85 @@ flowchart TD
     L --> J
     J --> K[En v2: retornar fitxes, actualitzar estadistiques i historial]
 ```
+
+### 4.3 Estats públics de la ronda
+
+Els estats del crupier de 4.1 són interns; la UI només rep aquests tres
+estats. En v1, iniciar no necessita aposta ni resol naturals. Les accions
+de liquidar/registrar només s'executen a v2, en entrar a RESOLTA, mai en
+prémer Nova ronda. Les peticions obsoletes es rebutgen abans de transitar.
+
+```mermaid
+stateDiagram-v2
+    [*] --> PREPARADA
+    PREPARADA --> TORN_JUGADOR: iniciar [valid i sense natural resolutiu] / repartir
+    PREPARADA --> RESOLTA: iniciar [v2 i algun natural] / repartir, revelar, liquidar i registrar
+    TORN_JUGADOR --> TORN_JUGADOR: demanar [total resultant < 21] / afegir carta
+    TORN_JUGADOR --> RESOLTA: demanar [total resultant > 21] / revelar i resoldre derrota
+    TORN_JUGADOR --> RESOLTA: demanar [total resultant == 21] / executar crupier i resoldre
+    TORN_JUGADOR --> RESOLTA: plantar_se / executar crupier i resoldre
+    RESOLTA --> PREPARADA: nova_ronda / buidar mans i conservar sessio
+    PREPARADA --> PREPARADA: reiniciar [v2 i confirmat] / restablir sessio
+    RESOLTA --> PREPARADA: reiniciar [v2 i confirmat] / restablir sessio
+```
+
+Les guardes de `demanar` descriuen la puntuació calculada després d'extreure
+la carta. La precondició abans d'extreure-la sempre és tenir menys de 21.
+
+### 4.4 Model conceptual del domini
+
+Complementa el comportament sense imposar un fitxer o classe per entitat.
+Els camps d'imports i estadístiques són de v2. La visibilitat pertany a
+la vista pública de la ronda; una carta no té un atribut global `oculta`.
+
+```mermaid
+classDiagram
+    class Sessio {
+        string identificador
+        int revisio
+        int saldo_meitats
+    }
+    class Ronda {
+        string estat
+        int aposta_meitats
+    }
+    class Baralla {
+        int cartes_restants
+    }
+    class Ma {
+        punts() int
+        es_suau() bool
+        es_natural() bool
+    }
+    class Carta {
+        string pal
+        string valor
+    }
+    class Estadistiques {
+        int jugades
+        int victories
+        int derrotes
+        int empats
+        int naturals
+    }
+    class ResultatRonda {
+        int numero
+        string resultat
+        int benefici_net_meitats
+        int saldo_final_meitats
+    }
+    Sessio "1" *-- "0..1" Ronda
+    Sessio "1" *-- "1" Estadistiques
+    Sessio "1" *-- "0..*" ResultatRonda : historial
+    Ronda "1" *-- "1" Baralla
+    Ronda "1" *-- "2" Ma : jugador i crupier
+    Baralla "1" o-- "0..52" Carta : pendents
+    Ma "1" o-- "0..*" Carta : repartides
+```
+
+Cada carta d'una ronda és a la baralla pendent o a una sola mà, mai a dos
+llocs simultàniament. La taula PREPARADA pot tenir mans buides; els resultats
+de l'historial només existeixen després de resoldre.
 
 ## 5. Requisits de l'increment 1
 
@@ -201,6 +301,17 @@ Patró emprat: [condició temporal o lògica], el sistema Blackjack ha de
   mateixes validacions que els botons; fora d'aquest estat, amb un diàleg
   obert, amb focus en un camp editable o en un esdeveniment de tecla repetida,
   ha d'ignorar aquestes tecles. Distingir majúscules de minúscules no és necessari.
+- **RF-25:** Mentre la taula sigui `PREPARADA`, el sistema Blackjack ha de
+  proveir al jugador la capacitat d'incrementar l'aposta proposada amb fitxes
+  de 10, 25 i 50; si la proposta resultant supera el saldo actual, ha de
+  conservar-la sense canvis i mostrar `Aposta superior al saldo disponible`.
+- **RF-26:** Mentre la taula sigui `PREPARADA`, el sistema Blackjack ha de
+  proveir al jugador la capacitat d'esborrar l'aposta proposada, deixant-la
+  a 0 sense modificar el saldo del servidor.
+- **RF-27:** El sistema Blackjack ha de mostrar el saldo inicial, el saldo
+  actual, el balanç de sessió, l'aposta activa i les cartes restants de la
+  ronda; abans del primer repartiment i després de Nova ronda ha de mostrar
+  `Baralla: pendent de repartir`, sense afirmar que existeixi una baralla activa.
 
 ## 7. Requisits de qualitat i restriccions
 
@@ -250,7 +361,9 @@ sense sessió prèvia es rebutja (409); GET /api/estat la inicialitza.
 Una resposta correcta retorna HTTP 200 i la vista pública: `estat`, `revisio`,
 `jugador` (cartes i punts), `crupier` (només cartes visibles, punts visibles,
 `ocultes`), `resultat` (null mentre no estigui resolta). A `PREPARADA`, mans
-buides i punts 0. `estat` extern és `PREPARADA`, `TORN_JUGADOR` o `RESOLTA`;
+buides i punts 0; `cartes_restants` és null, i en una ronda activa o resolta
+és el nombre de cartes no repartides, sense enviar-ne identitats.
+`estat` extern és `PREPARADA`, `TORN_JUGADOR` o `RESOLTA`;
 el torn automàtic del crupier és intern a una petició. Cada mutació correcta
 incrementa la revisió una vegada; GET no la incrementa. Reiniciar també la
 incrementa: no la retorna a zero, per invalidar peticions antigues.
@@ -552,6 +665,41 @@ Escenari: 21 inicial a v1
   Aleshores rep 409 i no canvia cap dada
 ```
 
+### GS-19: Compondre i esborrar l'aposta (RF-25, RF-26)
+```gherkin
+Escenari: Editar sense cobrar abans de repartir
+  Atès que el saldo és 1000 i la taula està PREPARADA
+  Quan el jugador esborra l'aposta i prem dues vegades la fitxa de 25
+  Aleshores l'aposta proposada és 50 i el saldo actual continua sent 1000
+  I el saldo previst després d'apostar mostra 950
+  Quan el jugador esborra l'aposta
+  Aleshores la proposta és 0 i el saldo actual continua sent 1000
+  I repartir està deshabilitat fins que hi hagi una aposta vàlida
+
+Escenari: No excedir el saldo amb una fitxa
+  Atès que el saldo actual és 30 i la proposta és 25
+  Quan el jugador prem la fitxa de 10
+  Aleshores la proposta continua sent 25 i es mostra Aposta superior al saldo disponible
+  I no s'ha enviat cap mutació al servidor
+```
+Comprovar també la fitxa de 50, el camp numèric amb aposta 11 i que els
+controls d'edició estan deshabilitats fora de PREPARADA. La validació del
+servidor GS-10 s'aplica igualment si es manipula el navegador.
+
+### GS-20: Indicadors de sessió i baralla (RF-27)
+```gherkin
+Escenari: Mostrar els imports i cartes correctes
+  Atès que una sessió v2 nova està PREPARADA
+  Aleshores mostra saldo inicial 1000, actual 1000 i balanç 0
+  I mostra Baralla: pendent de repartir i aposta activa 0
+  Quan reparteix amb aposta 50 sense naturals
+  Aleshores mostra saldo actual 950, balanç -50, aposta activa 50 i baralla 48/52
+  Quan guanya la ronda amb un únic robatori addicional
+  Aleshores mostra saldo actual 1050, balanç 50 i baralla 47/52
+  Quan prepara Nova ronda
+  Aleshores conserva els imports de sessió i mostra aposta activa 0 i baralla pendent
+```
+
 ## 10. Traçabilitat i adaptació d'escenaris
 
 | Requisits | Històries o necessitat | Escenaris |
@@ -571,6 +719,8 @@ Escenari: 21 inicial a v1
 | RF-21 | US-05 | GS-14 |
 | RF-22, RF-23 | US-08 | GS-15 |
 | RF-24 | US-09 | GS-16 |
+| RF-25, RF-26 | US-05 | GS-19 |
+| RF-27 | US-03, US-05, US-07 | GS-20 |
 | RNF-01, RNF-06 | Stack i accés | GS-01, GS-17 |
 | RNF-02 | Informació oculta | GS-02, GS-09, GS-17 |
 | RNF-03, RNF-04 | Aïllament i verificació | GS-09 i baralles controlades de GS-02 a GS-15 |

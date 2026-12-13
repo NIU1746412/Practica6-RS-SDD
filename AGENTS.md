@@ -20,6 +20,8 @@
 - Textos de la UI en català; respectar literals i rutes de SPECIFICATIONS.md.
 - Imports monetaris interns en mitges fitxes enteres, mai float.
 - Flask decideix cartes, puntuació, resultat i saldo; Canvas només representa.
+- Separar a JavaScript transport HTTP, dibuix i controls en mòduls petits.
+- Editar l'aposta proposada al navegador no cobra fitxes: només iniciar la ronda.
 
 ## Fonts de veritat i gestió de tasques
 1. Llegir AGENTS.md, SPECIFICATIONS.md i TASKS.md abans de començar.

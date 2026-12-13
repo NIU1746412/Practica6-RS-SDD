@@ -35,6 +35,8 @@ Es manté l'entorn de contenidor de les pràctiques.
 2. [TASKS.md](TASKS.md): tasques atòmiques, ordre, dependències i verificació.
 3. [AGENTS.md](AGENTS.md): instruccions per a l'agent que genera el codi.
 4. [GUIA_EQUIP.md](GUIA_EQUIP.md): preparació, prompts, Git, defensa i lliurament.
+5. [REVISION_APORTACION.md](REVISION_APORTACION.md): revisió dels documents
+   aportats per un company, decisions adoptades i errors corregits.
 
 Els tres documents SDD estan redactats en català, seguint el precedent de la
 pràctica 5. Cal revisar-los i comprendre'ls entre tots abans de començar.
@@ -44,8 +46,8 @@ són decisions de detall d'aquesta especificació, no instruccions del professor
 ## Com començar
 
 ```bash
-git clone https://github.com/NIU1746412/Practica6-RS-DSS.git
-cd Practica6-RS-DSS
+git clone https://github.com/NIU1746412/Practica6-RS-SDD.git
+cd Practica6-RS-SDD
 code .
 ```
 

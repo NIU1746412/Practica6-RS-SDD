@@ -27,6 +27,7 @@ començat. No s'ha executat pytest perquè encara no existeixen codi ni proves.
 
 - [ ] **1.3 - Sessions i vista pública.** Implementar magatzem en memòria,
   identificador opac, cookie, aïllament i serialització sense cartes ocultes.
+  Incloure `cartes_restants` sense enviar identitats ni ordre de cartes.
   Preparar bloqueig per sessió i revisió d'estat; provar recuperació després
   de recarregar i absència d'endpoint de cartes controlades.
   Requisits: RNF-02, RNF-03, RNF-04, RNF-07 (infraestructura).
@@ -53,17 +54,30 @@ començat. No s'ha executat pytest perquè encara no existeixen codi ni proves.
   Escenaris: GS-04 a GS-08, GS-18.
   Dependència: 1.5. Verificació: pytest HTTP i peticions simultànies/obsoletes.
 
-- [ ] **1.7 - Interfície de joc Canvas.** Crear `src/static/joc.js` i CSS:
-  dibuixar mans i revers, adaptar Canvas, connectar botons amb API, bloquejar
-  mentre hi ha petició, actualitzar estat i resultat accessibles.
-  Requisits: RF-01, RF-04, RF-05, RF-07, RF-10, RF-11, RF-13, RNF-05, RNF-06.
-  Escenaris: GS-01, GS-02, GS-04 a GS-08, GS-17.
-  Dependència: 1.6. Verificació: pytest existent i comprovació manual als dos viewports.
+- [ ] **1.7 - Dibuix de joc Canvas.** Crear mòdul de dibuix a
+  `src/static/render.js` i estil bàsic: mans, revers, punts i resultat a
+  partir de la vista pública, sense calcular regles ni accedir a cartes ocultes.
+  Requisits: RF-01, RF-04, RF-10, RNF-01, RNF-02.
+  Escenaris: GS-01, GS-02, GS-06. Dependència: 1.6.
+  Verificació: pytest existent i inspecció manual amb estats controlats de proves.
+
+- [ ] **1.7b - Transport HTTP i controls.** Crear `src/static/api.js` i
+  `src/static/joc.js`: carregar estat, enviar revisió, connectar botons,
+  bloquejar peticions en curs i mostrar errors HTTP o de xarxa sense inventar
+  un resultat local. Davant una resposta perduda, consultar estat per recuperar-se.
+  Requisits: RF-05, RF-07, RF-11, RF-13, RNF-07.
+  Escenaris: GS-04 a GS-08. Dependència: 1.7.
+  Verificació: pytest existent i joc manual, doble clic i simulació de fallada de xarxa.
+
+- [ ] **1.7c - Adaptació i accés textual.** Adaptar Canvas i disposició als
+  dos viewports; afegir resum textual, aria-live, etiquetes i focus visible.
+  Requisits: RNF-05, RNF-06. Escenari: GS-17. Dependència: 1.7b.
+  Verificació: comprovació manual de mides, focus i absència de filtració textual.
 
 - [ ] **1.8 - Regles consultables.** Crear panell de regles v1 amb obrir/tancar,
   focus accessible i sense mutació del joc. Reflectir baralla, asos i crupier.
   Requisits: RF-12, RNF-06. Escenaris: GS-07 (regles), GS-17.
-  Dependència: 1.7. Verificació: prova de contingut i comprovació manual de l'estat.
+  Dependència: 1.7c. Verificació: prova de contingut i comprovació manual de l'estat.
 
 - [ ] **1.9 - Validació de v1.0.** Executar `python -m pytest test -q`, jugar
   rondes completes, verificar models Mermaid respecte del motor i registrar
@@ -110,25 +124,38 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenaris: GS-14, GS-15 (API). Dependència: 2.4.
   Verificació: pytest; petició anterior al reinici continua sent obsoleta.
 
-- [ ] **2.6 - Interfície de sessió completa.** Incorporar aposta, saldo,
-  resultat net, estadístiques, historial, nova ronda, reinici amb diàleg i
-  cancel·lació. Actualitzar Regles amb pagaments i naturals. Mostrar mitges
-  fitxes correctament i impedir accions amb saldo insuficient.
-  Requisits: RF-12, RF-14 a RF-23 (presentació), RNF-05, RNF-06.
-  Escenaris: GS-10 a GS-15, GS-17. Dependència: 2.5.
-  Verificació: pytest existent i comprovació manual als dos viewports.
+- [ ] **2.6 - Interfície d'aposta i saldo.** Incorporar camp numèric,
+  fitxes +10/+25/+50, Esborrar aposta, saldo actual/previst, resultat net i
+  indicadors RF-27 a partir de la vista pública existent. Mostrar
+  mitges fitxes exactes i bloquejar repartiment amb proposta invàlida.
+  Requisits: RF-14 a RF-18 (presentació), RF-21, RF-25, RF-26, RF-27.
+  Escenaris: GS-10 a GS-12, GS-14, GS-19, GS-20. Dependència: 2.5.
+  Verificació: pytest de vista pública i comprovació manual d'aposta/indicadors.
+
+- [ ] **2.6b - Panells d'estadístiques i historial.** Mostrar comptadors,
+  percentatge, ratxa, historial complet i balanç, conservats en nova ronda.
+  Requisits: RF-19, RF-20, RF-27 (presentació), RNF-05, RNF-06.
+  Escenaris: GS-13, GS-17, GS-20. Dependència: 2.6.
+  Verificació: pytest existent i comprovació manual amb historial llarg i dos viewports.
+
+- [ ] **2.6c - Confirmació de reinici i regles v2.** Connectar Reiniciar,
+  confirmar/cancel·lar, gestionar focus i bloqueig en ronda activa; actualitzar
+  Regles amb naturals, retorn brut, benefici net i apostes.
+  Requisits: RF-12, RF-22, RF-23, RNF-06.
+  Escenaris: GS-07 (regles), GS-15, GS-17. Dependència: 2.6b.
+  Verificació: pytest existent i comprovació manual de confirmar, cancel·lar i focus.
 
 - [ ] **2.7 - Atalls D/P.** Connectar teclat als mateixos gestors que els
   botons; ignorar repetides, focus editable, diàlegs, fora de torn i espera HTTP.
   Mostrar els atalls a controls/regles.
-  Requisit: RF-24. Escenari: GS-16. Dependència: 2.6.
+  Requisit: RF-24. Escenari: GS-16. Dependència: 2.6c.
   Verificació: checklist manual de tots els casos GS-16 i regressió pytest.
 
 - [ ] **2.8 - Validació de v2.0.** Executar suite completa, verificar
   liquidació/ocultació/sessions i jugar sessions amb naturals, empats,
-  esgotament de saldo i reinici. Comparar motor amb els dos models Mermaid.
-  Requisits: RF-01 a RF-24 i RNF-01 a RNF-07, amb les ampliacions vigents.
-  Escenaris: GS-01 a GS-18 amb les adaptacions documentades.
+  esgotament de saldo i reinici. Comparar motor amb els models Mermaid.
+  Requisits: RF-01 a RF-27 i RNF-01 a RNF-07, amb les ampliacions vigents.
+  Escenaris: GS-01 a GS-20 amb les adaptacions documentades.
   Dependència: 2.7. Verificació: pytest i checklist manual final registrada.
 
 ## Preparació de lliurament

@@ -3,9 +3,8 @@
 ## Objetivo de este primer commit
 
 Dejar el contexto y el contrato preparados para que todos trabajemos sobre
-la misma base. El juego todavía no está implementado. El nombre del
-repositorio contiene DSS, pero la metodología del enunciado es **SDD**
-(Spec-Driven Development).
+la misma base. El juego todavía no está implementado. La metodología es
+**SDD** (Spec-Driven Development) y el repositorio es `Practica6-RS-SDD`.
 
 La referencia es la práctica 5: especificación como fuente de verdad,
 tareas pequeñas, pytest y evolución real en Git. La práctica 6 añade una
@@ -89,6 +88,10 @@ dependències. Verifica-la, registra les evidències i atura't en acabar.
 - El backend no envía la carta oculta al navegador, aunque JavaScript la solicite.
 - La revisión y el bloqueo por sesión evitan cobrar o resolver dos veces
   por doble clic o peticiones de pestañas antiguas.
+- Los botones de fichas +10/+25/+50 y Esborrar editan una propuesta local:
+  el servidor cobra una única vez al repartir. Se mantiene el campo numérico.
+- Se incorporaron glosario y modelos de ronda/dominio tras revisar la
+  aportación de un compañero; las decisiones están en REVISION_APORTACION.md.
 
 ## Revisión antes de la defensa
 

@@ -3,7 +3,7 @@
 ## Objetivo de este primer commit
 
 Dejar el contexto y el contrato preparados para que todos trabajemos sobre
-la misma base. El juego todavía no está implementado. La metodología es
+la misma base. El progreso actual está en TASKS.md. La metodología es
 **SDD** (Spec-Driven Development) y el repositorio es `Practica6-RS-SDD`.
 
 La referencia es la práctica 5: especificación como fuente de verdad,
@@ -13,10 +13,10 @@ aplicación web, diagramas Mermaid y una defensa presencial de 10 minutos.
 ## Herramientas
 
 El enunciado 6, apartado 2.3, pide desarrollar con **OpenCode (BigPickle)**.
-El entorno de la práctica usa VS Code y Docker. Codex sirve para preparar,
-entender y revisar los documentos; usarlo como sustituto para generar toda
-la aplicación necesita aceptación del profesor. No hay que afirmar que
-OpenCode ha realizado trabajo que se haya hecho con otra herramienta.
+El entorno de la práctica usa VS Code y Docker. Tras agotar el plan gratuito,
+el equipo ha solicitado continuar con Codex. TASKS.md y Git registran la
+continuación real. No se afirma que OpenCode haya realizado ese trabajo ni
+que el profesor haya validado expresamente el cambio de herramienta.
 
 La configuración del contenedor se ha tomado del ZIP docente de opción 2,
 añadiendo el reenvío del puerto 5000. Instala OpenCode y las dependencias al
@@ -33,7 +33,7 @@ crear el contenedor. No se ha comprobado todavía su construcción en este equip
 5. Si acordamos un cambio, modificar primero la especificación, actualizar
    tareas y hacer un commit documental. No corregir requisitos para ocultar
    un error del código.
-6. Ejecutar en OpenCode/BigPickle solo la tarea 1.1 con el prompt del README.
+6. Consultar TASKS.md y continuar la primera tarea pendiente, sin repetir las completadas.
 7. Revisar pruebas y cambios antes de confirmar la siguiente tarea.
 
 ## Rutina por tarea

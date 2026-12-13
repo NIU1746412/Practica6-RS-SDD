@@ -1,13 +1,12 @@
 BLACKJACK - PRACTICA 6
 
-ESTAT INICIAL: encara no hi ha codi executable. Aquestes instruccions defineixen
-l'arrencada prevista i s'han de validar i actualitzar a la tasca F.1.
+L'aplicacio es executable. El progres vigent i les proves son a TASKS.md.
 
 1. Obrir la carpeta del repositori amb VS Code.
 2. Amb Docker Desktop actiu, executar "Dev Containers: Reopen in Container".
 3. Al terminal del contenidor:
    python -m pip install -r requirements.txt
-4. Quan l'aplicacio estigui implementada:
+4. Executar:
    python -m flask --app src.app run --host 0.0.0.0 --port 5000
 5. Accedir amb el navegador a http://localhost:5000
 6. Executar les proves al terminal del contenidor:

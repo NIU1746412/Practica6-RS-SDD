@@ -151,7 +151,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Requisit: RF-24. Escenari: GS-16. Dependència: 2.6c.
   Verificació: checklist manual de tots els casos GS-16 i regressió pytest.
 
-- [ ] **2.8 - Validació de v2.0.** Executar suite completa, verificar
+- [x] **2.8 - Validació de v2.0.** Executar suite completa, verificar
   liquidació/ocultació/sessions i jugar sessions amb naturals, empats,
   esgotament de saldo i reinici. Comparar motor amb els models Mermaid.
   Requisits: RF-01 a RF-27 i RNF-01 a RNF-07, amb les ampliacions vigents.
@@ -506,3 +506,9 @@ Verificacio real: python -m pytest test -q -> 152 passed in 1.91s. git diff --ch
 RF-24, GS-16. D/P reutilitzen clics dels mateixos controls, admeten majuscules i ignoren repeticio, modificadors, peticio en curs, diàlegs i camps editables. Labels i regles mostren els atalls. Playwright real: P resol una vegada; p amb regles obertes i repeat no muten; D en textarea de prova no muta i D majuscula al joc demana exactament una carta/revisio. Sense errors de consola.
 
 Verificacio real: python -m pytest test -q -> 152 passed in 1.78s. git diff --check sense errors.
+
+### Tasca 2.8 - continuacio amb Codex
+
+Validacio v2 RF-01 a RF-27/RNF-01 a07 i GS-01 a20 amb ampliacions. Suite completa i smokes de les tasques2.6/2.6b/2.6c/2.7: apostes, imports exactes, rondes, historial, estadistiques, reinici i teclat. Playwright addicional amb vista controlada de saldo9.5: inici bloquejat, missatge literal correcte i Regles/Reiniciar disponibles, sense errors. Models base: retorns naturals, prioritat, S17 i revisio alineats amb motor. README/guia/instruccions actualitzats a estat executable i autoria real OpenCode/Codex. Els bots encara no estan implementats.
+
+Verificacio real: python -m pytest test -q -> 152 passed in 1.79s. git diff --check sense errors.

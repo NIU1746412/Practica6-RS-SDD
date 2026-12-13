@@ -3,9 +3,8 @@
 Aplicació web d'un jugador contra un crupier automàtic, desenvolupada amb
 Spec-Driven Development (SDD). Opció 2: Flask + HTML5 Canvas + JavaScript.
 
-**Estat actual: especificació inicial preparada; el joc encara no està implementat.**
-Totes les tasques de desenvolupament estan pendents. Aquest repositori és el
-punt de partida compartit per revisar el contracte abans de generar codi.
+**Estat actual: v2.0 jugable i verificada; increment 3 (bots) pendent.**
+La checklist i les comprovacions reals de cada tasca es mantenen a TASKS.md.
 
 ## Context per a l'equip
 
@@ -29,10 +28,10 @@ incorpora un tercer increment addicional:
    L'humà continua jugant la seva mà; no és un pilot automàtic de la mà humana.
    Amb 0 bots es conserva el comportament v2.
 
-L'enunciat exigeix OpenCode amb BigPickle, pytest, desenvolupament incremental
-i commits freqüents. Codex ha ajudat a preparar aquesta base documental;
-substituir OpenCode en la implementació requereix aclarir-ho amb el professorat.
-Es manté l'entorn de contenidor de les pràctiques.
+El desenvolupament s'ha iniciat amb OpenCode/BigPickle i ha continuat amb Codex
+per decisió de l'equip en esgotar el pla gratuït. L'enunciat original demana
+OpenCode/BigPickle; aquí es registra l'eina real utilitzada, sense atribuir-li
+treball que no ha fet. Es mantenen pytest, commits per tasca i el contenidor.
 
 ## Lectura inicial
 
@@ -61,21 +60,19 @@ code .
 
 Amb Docker Desktop actiu, a VS Code: **Dev Containers: Reopen in Container**.
 La configuració procedeix del paquet docent `opcio2_joc.zip` i exposa el port 5000.
-Al terminal del contenidor, executar `opencode` i seleccionar **BigPickle**.
-Si BigPickle no apareix al selector, consultar el professorat abans de canviar
-de model. No cal instal·lar eines a Windows per executar el projecte.
+No cal executar cap agent IA per jugar: n'hi ha prou amb Flask.
 
-Primer prompt (executa només la tasca 1.1):
+Per continuar desenvolupant amb Codex:
 
 ```text
 Llegeix AGENTS.md, SPECIFICATIONS.md i TASKS.md. Executa únicament la
-primera tasca pendent de l'increment 1. Escriu primer les proves aplicables,
+primera tasca pendent amb dependencies completades. Escriu primer les proves aplicables,
 implementa el mínim necessari i executa-les. Actualitza TASKS.md amb les
 comprovacions reals. Mostra els canvis i atura't abans de la tasca següent.
 ```
 
 L'ordre d'arrencada previst és `python -m flask --app src.app run --host 0.0.0.0 --port 5000`.
-**Encara no funcionarà:** `src/app.py` es crearà durant la tasca 1.1.
+L'aplicació ja es pot executar amb aquesta comanda.
 L'URL serà [http://localhost:5000](http://localhost:5000).
 
 ## Lliurament

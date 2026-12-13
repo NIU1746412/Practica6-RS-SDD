@@ -1,0 +1,112 @@
+# Guía de trabajo del equipo
+
+## Objetivo de este primer commit
+
+Dejar el contexto y el contrato preparados para que todos trabajemos sobre
+la misma base. El juego todavía no está implementado. El nombre del
+repositorio contiene DSS, pero la metodología del enunciado es **SDD**
+(Spec-Driven Development).
+
+La referencia es la práctica 5: especificación como fuente de verdad,
+tareas pequeñas, pytest y evolución real en Git. La práctica 6 añade una
+aplicación web, diagramas Mermaid y una defensa presencial de 10 minutos.
+
+## Herramientas
+
+El enunciado 6, apartado 2.3, pide desarrollar con **OpenCode (BigPickle)**.
+El entorno de la práctica usa VS Code y Docker. Codex sirve para preparar,
+entender y revisar los documentos; usarlo como sustituto para generar toda
+la aplicación necesita aceptación del profesor. No hay que afirmar que
+OpenCode ha realizado trabajo que se haya hecho con otra herramienta.
+
+La configuración del contenedor se ha tomado del ZIP docente de opción 2,
+añadiendo el reenvío del puerto 5000. Instala OpenCode y las dependencias al
+crear el contenedor. No se ha comprobado todavía su construcción en este equipo.
+
+## Primer día
+
+1. Clonar el repositorio y abrirlo en VS Code siguiendo README.md.
+2. Abrir la carpeta en el contenedor con Docker Desktop en marcha.
+3. Leer entre todos SPECIFICATIONS.md y comprobar que podemos explicar:
+   ases, 17 suave, natural, devolución frente a beneficio, carta oculta,
+   revisión de estado, historial y reinicio.
+4. Previsualizar los dos bloques Mermaid en GitHub o en VS Code.
+5. Si acordamos un cambio, modificar primero la especificación, actualizar
+   tareas y hacer un commit documental. No corregir requisitos para ocultar
+   un error del código.
+6. Ejecutar en OpenCode/BigPickle solo la tarea 1.1 con el prompt del README.
+7. Revisar pruebas y cambios antes de confirmar la siguiente tarea.
+
+## Rutina por tarea
+
+```bash
+git pull --ff-only
+git status
+```
+
+No ejecutar pull con cambios locales sin resolver. Si los hay, guardarlos
+en un commit de trabajo o coordinar con el compañero antes de integrar.
+
+Después de generar una tarea: inspeccionar `git diff`, ejecutar las pruebas
+que correspondan y registrar resultados en TASKS.md. Cuando exista la suite:
+
+```bash
+python -m pytest test -q
+```
+
+Crear un commit por tarea verificada, incluyendo pruebas y TASKS.md. Ejemplo
+para la primera tarea, adaptando archivos a los que realmente se hayan creado:
+
+```bash
+git add src test TASKS.md
+git commit -m "feat: tasca 1.1 - esquelet Flask i estat inicial"
+git push
+```
+
+Trabajar con un único responsable de implementación por tarea para evitar
+editar ambos TASKS.md o el motor a la vez. El otro revisa especificación,
+casos de prueba y comportamiento. Alternar los papeles en tareas siguientes.
+Si se usan ramas, integrar con commits que conserven la evolución por tareas.
+No generar todos los commits al final ni reconstruir un historial ficticio.
+
+Prompt para continuar después de revisar y registrar una tarea:
+
+```text
+He revisat la tasca anterior. Llegeix de nou AGENTS.md, SPECIFICATIONS.md
+i TASKS.md. Executa únicament la següent tasca pendent, respectant les
+dependències. Verifica-la, registra les evidències i atura't en acabar.
+```
+
+## Decisiones que hemos concretado
+
+- Se mantienen exactamente dos incrementos, como en la propuesta.
+- Saldo inicial 1000 y apuesta mínima 10, conforme al boceto.
+- Historial y reinicio ya aparecían en el boceto: ahora tienen reglas y pruebas.
+- Atajos D/P son la ampliación nueva elegida por el equipo tras la petición
+  de añadir funcionalidad. No se afirma que el profesor los haya validado expresamente.
+- Flask guarda el estado en memoria; no hace falta SQLite para la opción 2.
+- Se permiten apuestas impares; el pago 3:2 utiliza medias fichas exactas.
+- El backend no envía la carta oculta al navegador, aunque JavaScript la solicite.
+- La revisión y el bloqueo por sesión evitan cobrar o resolver dos veces
+  por doble clic o peticiones de pestañas antiguas.
+
+## Revisión antes de la defensa
+
+Ensayar diez minutos: 1 minuto de objetivo y stack, 2 de especificación y
+Mermaid, 4 de demostración, 2 de pytest/Git y 1 para explicar ampliaciones.
+Preparar una ronda normal, un natural probado con pytest y un reinicio.
+No añadir al juego un botón para amañar cartas con el fin de hacer la demo.
+
+Todos deben saber localizar qué determina cada comportamiento:
+
+| Pregunta | Dónde responder |
+|---|---|
+| ¿Por qué el crupier no pide con A+6? | RF-08, GS-05 y diagrama de estados |
+| ¿Por qué A+A+9 suma 21? | RF-03 y GS-03 |
+| ¿Cuánto devuelve un natural apostando 11? | Sección 2, RF-18 y GS-12: retorno 27,5, beneficio 16,5 |
+| ¿Por qué no se filtra la carta oculta? | RNF-02, GS-02 y vista pública de API |
+| ¿Por qué un doble clic no cobra dos veces? | RNF-07 y GS-08 |
+| ¿Qué se incorporó en cada iteración? | Tabla de versiones, TASKS.md e historial Git |
+
+Antes de entregar, completar F.1. No considerar este repositorio inicial una
+entrega terminada: faltan implementación, pruebas ejecutadas y validación visual.

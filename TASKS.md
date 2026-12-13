@@ -1,0 +1,155 @@
+# TASKS.md - Blackjack
+
+## Seguiment
+
+`[ ]` pendent, `[/]` en curs, `[x]` finalitzada i verificada.
+Implementar una tasca per torn. No marcar-la completada només per generar
+codi: registrar comandes executades, resultat i comprovacions manuals.
+Els escenaris Gherkin són criteris; no són proves executables automàticament
+fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
+
+Base documental inicial preparada amb Codex. Cap tasca d'implementació ha
+començat. No s'ha executat pytest perquè encara no existeixen codi ni proves.
+
+## Increment 1 - v1.0, ronda bàsica
+
+- [ ] **1.1 - Esquelet Flask i taula inicial.** Crear `src/__init__.py`,
+  `src/app.py` amb fàbrica `create_app`, plantilla amb Canvas i controls HTML,
+  i `test/conftest.py`. Crear prova GET / i GET /api/estat inicial.
+  Requisits: RF-01, RNF-01, RNF-06. Escenari: GS-01. Dependències: cap.
+  Verificació: pytest de pàgina i estat; arrencada al port 5000.
+
+- [ ] **1.2 - Cartes, baralla i puntuació.** Crear motor independent de Flask
+  a `src/joc.py`; provar les 52 cartes úniques, extracció sense repeticions,
+  baralla controlada injectable i ajust de múltiples asos.
+  Requisits: RF-02 (baralla), RF-03, RNF-04. Escenaris: GS-02 (baralla), GS-03.
+  Dependència: 1.1. Verificació: pytest unitari del motor.
+
+- [ ] **1.3 - Sessions i vista pública.** Implementar magatzem en memòria,
+  identificador opac, cookie, aïllament i serialització sense cartes ocultes.
+  Preparar bloqueig per sessió i revisió d'estat; provar recuperació després
+  de recarregar i absència d'endpoint de cartes controlades.
+  Requisits: RNF-02, RNF-03, RNF-04, RNF-07 (infraestructura).
+  Escenaris: GS-09, GS-02 (vista). Dependència: 1.2.
+  Verificació: pytest amb dos clients independents i inspecció del JSON.
+
+- [ ] **1.4 - Iniciar ronda i validar peticions.** Implementar POST /api/ronda,
+  ordre de repartiment, ocultació, validació JSON/revisió/estat i rebuig de
+  peticions obsoletes. No implementar apostes encara.
+  Requisits: RF-02, RF-04, RF-13, RNF-02, RNF-07.
+  Escenaris: GS-02, GS-08 (iniciar), GS-18 (format).
+  Dependència: 1.3. Verificació: pytest d'èxit, errors sense canvis i doble inici.
+
+- [ ] **1.5 - Torn automàtic i comparador.** Implementar al motor crupier
+  fins a 17, 17 suau, excés, comparació i resultat únic, encara sense naturals.
+  Requisits: RF-06 (resolució), RF-08, RF-09, RF-10.
+  Escenaris: GS-05, GS-06. Dependència: 1.4.
+  Verificació: pytest del motor amb baralles deterministes i totes les branques.
+
+- [ ] **1.6 - Accions del jugador i nova ronda.** Implementar POST /api/demanar,
+  /api/plantar i /api/nova-ronda, transicions, revelació i controls de revisió.
+  Provar 21 després de demanar, excés sense torn del crupier i 21 inicial v1.
+  Requisits: RF-05, RF-06, RF-07, RF-10, RF-11, RF-13, RNF-07.
+  Escenaris: GS-04 a GS-08, GS-18.
+  Dependència: 1.5. Verificació: pytest HTTP i peticions simultànies/obsoletes.
+
+- [ ] **1.7 - Interfície de joc Canvas.** Crear `src/static/joc.js` i CSS:
+  dibuixar mans i revers, adaptar Canvas, connectar botons amb API, bloquejar
+  mentre hi ha petició, actualitzar estat i resultat accessibles.
+  Requisits: RF-01, RF-04, RF-05, RF-07, RF-10, RF-11, RF-13, RNF-05, RNF-06.
+  Escenaris: GS-01, GS-02, GS-04 a GS-08, GS-17.
+  Dependència: 1.6. Verificació: pytest existent i comprovació manual als dos viewports.
+
+- [ ] **1.8 - Regles consultables.** Crear panell de regles v1 amb obrir/tancar,
+  focus accessible i sense mutació del joc. Reflectir baralla, asos i crupier.
+  Requisits: RF-12, RNF-06. Escenaris: GS-07 (regles), GS-17.
+  Dependència: 1.7. Verificació: prova de contingut i comprovació manual de l'estat.
+
+- [ ] **1.9 - Validació de v1.0.** Executar `python -m pytest test -q`, jugar
+  rondes completes, verificar models Mermaid respecte del motor i registrar
+  els resultats. Confirmar que no s'han afegit funcions de v2 anticipadament.
+  Requisits: RF-01 a RF-13, RNF-01 a RNF-07 aplicables.
+  Escenaris: GS-01 a GS-09, GS-17 i GS-18 en v1.
+  Dependència: 1.8. Verificació: suite completa i revisió manual.
+
+## Increment 2 - v2.0, saldo i ampliacions
+
+Abans de començar, revisar en equip les seccions 2 i 6 de SPECIFICATIONS.md
+i registrar al Git qualsevol canvi acordat. Adaptar els inicis de v1 amb aposta
+vàlida i conservar al Git l'especificació de la primera versió.
+
+- [ ] **2.1 - Saldo i aposta validada.** Ampliar estat amb imports en mitges
+  fitxes, saldo inicial, aposta i validació. Adaptar proves d'inici v1 amb 10.
+  Descomptar una vegada, impedir canvis actius i provar límits/booleans/absència.
+  Requisits: RF-14, RF-15, RF-16, RNF-07.
+  Escenaris: GS-10, GS-08 (cobrament únic). Dependència: 1.9.
+  Verificació: pytest; errors conserven tota la sessió i la revisió.
+
+- [ ] **2.2 - Naturals i liquidació exacta.** Detectar naturals inicials,
+  prioritzar-los i liquidar cada resultat una vegada. Provar aposta senar 11,
+  dos naturals i 21 no natural; actualitzar el cas històric v1 de GS-18.
+  Requisits: RF-17, RF-18, RNF-07.
+  Escenaris: GS-11, GS-12, GS-18. Dependència: 2.1.
+  Verificació: pytest motor/HTTP i repetició de peticions de tancament.
+
+- [ ] **2.3 - Estadístiques.** Actualitzar comptadors, naturals, percentatge i
+  ratxa exclusivament en resoldre. Inicialitzar a zero i conservar en nova ronda.
+  Requisits: RF-14 (comptadors), RF-19.
+  Escenari: GS-13 (estadístiques). Dependència: 2.2.
+  Verificació: pytest de seqüències, empats i natural empatat.
+
+- [ ] **2.4 - Historial de sessió.** Registrar un resultat complet per ronda,
+  ordenar més recent primer i conservar-lo en nova ronda/recàrrega.
+  Requisit: RF-20. Escenaris: GS-13 (historial), GS-12 (unicitat).
+  Dependència: 2.3. Verificació: pytest de camps, ordre, saldo i no duplicació.
+
+- [ ] **2.5 - Reinici i saldo insuficient al servidor.** Implementar
+  /api/reiniciar, revisió creixent i bloqueig en ronda activa; provar saldo
+  insuficient i imports límit sense alterar els resultats anteriors.
+  Requisits: RF-21, RF-23, RF-13.
+  Escenaris: GS-14, GS-15 (API). Dependència: 2.4.
+  Verificació: pytest; petició anterior al reinici continua sent obsoleta.
+
+- [ ] **2.6 - Interfície de sessió completa.** Incorporar aposta, saldo,
+  resultat net, estadístiques, historial, nova ronda, reinici amb diàleg i
+  cancel·lació. Actualitzar Regles amb pagaments i naturals. Mostrar mitges
+  fitxes correctament i impedir accions amb saldo insuficient.
+  Requisits: RF-12, RF-14 a RF-23 (presentació), RNF-05, RNF-06.
+  Escenaris: GS-10 a GS-15, GS-17. Dependència: 2.5.
+  Verificació: pytest existent i comprovació manual als dos viewports.
+
+- [ ] **2.7 - Atalls D/P.** Connectar teclat als mateixos gestors que els
+  botons; ignorar repetides, focus editable, diàlegs, fora de torn i espera HTTP.
+  Mostrar els atalls a controls/regles.
+  Requisit: RF-24. Escenari: GS-16. Dependència: 2.6.
+  Verificació: checklist manual de tots els casos GS-16 i regressió pytest.
+
+- [ ] **2.8 - Validació de v2.0.** Executar suite completa, verificar
+  liquidació/ocultació/sessions i jugar sessions amb naturals, empats,
+  esgotament de saldo i reinici. Comparar motor amb els dos models Mermaid.
+  Requisits: RF-01 a RF-24 i RNF-01 a RNF-07, amb les ampliacions vigents.
+  Escenaris: GS-01 a GS-18 amb les adaptacions documentades.
+  Dependència: 2.7. Verificació: pytest i checklist manual final registrada.
+
+## Preparació de lliurament
+
+- [ ] **F.1 - Instruccions i defensa.** Validar `instruccions.txt` en un
+  entorn net del contenidor, comprovar `repositori.txt`, documents finals i
+  enllaços; preparar demo de 10 minuts seguint GUIA_EQUIP.md. Crear ZIP sense
+  secrets, .git ni dependències instal·lades. No afegir-lo al repositori.
+  Dependència: 2.8. Verificació: instal·lació, pytest, arrencada i inspecció del ZIP.
+
+## Evidències d'execució
+
+Afegir una entrada per tasca executada amb aquest format:
+
+```text
+Tasca:
+Fitxers i comportament modificats:
+Requisits i escenaris verificats:
+Comandes i resultat real (nombre de proves / errors):
+Comprovacions manuals i resultat:
+Limitacions o incidències pendents:
+```
+
+No inventar captures, resultats, autoria de generació ni commits.

@@ -1,0 +1,46 @@
+# AGENTS.md - Directives per a l'agent de desenvolupament
+
+## Entorn i stack
+- Desenvolupament docent amb OpenCode i BigPickle dins del contenidor.
+- Python 3.11+, Flask, HTML5 Canvas i JavaScript sense frameworks.
+- Estat en memòria al servidor, aïllat per sessió; sense base de dades.
+- Dependències autoritzades: les de requirements.txt i biblioteca estàndard.
+
+## Comandes previstes
+- Instal·lar dins del contenidor: `python -m pip install -r requirements.txt`.
+- Arrencar: `python -m flask --app src.app run --host 0.0.0.0 --port 5000`.
+- Proves completes: `python -m pytest test -q`.
+- Proves concretes: `python -m pytest test/test_joc.py -q` quan existeixi.
+- URL local: `http://localhost:5000`.
+
+## Estructura i convencions
+- Fàbrica Flask `create_app` a src/app.py; motor desacoblat a src/joc.py.
+- Plantilles a src/templates/; JavaScript i CSS a src/static/; proves a test/.
+- Python PEP8; noms i comentaris en català amb identificadors sense accents.
+- Textos de la UI en català; respectar literals i rutes de SPECIFICATIONS.md.
+- Imports monetaris interns en mitges fitxes enteres, mai float.
+- Flask decideix cartes, puntuació, resultat i saldo; Canvas només representa.
+
+## Fonts de veritat i gestió de tasques
+1. Llegir AGENTS.md, SPECIFICATIONS.md i TASKS.md abans de començar.
+2. Identificar la primera tasca pendent amb dependències completades.
+3. Marcar-la [/] i executar únicament aquesta tasca durant el torn.
+4. Escriure primer les proves dels criteris aplicables i després implementar.
+5. No anticipar funcions del segon increment durant el primer.
+6. Verificar requisits i escenaris associats, més les regressions aplicables.
+7. Les proves han d'emprar baralles i sessions controlades, sense alterar dades reals.
+8. Registrar comandes i resultats reals a TASKS.md; distingir pytest de comprovació manual.
+9. Marcar [x] només després d'implementar i verificar; si no, conservar [/] i explicar el bloqueig.
+10. Mostrar canvis i evidències. Aturar-se abans de la tasca següent i esperar la revisió humana.
+
+## Límits
+- No modificar SPECIFICATIONS.md ni AGENTS.md per fer encaixar el codi sense petició explícita.
+- Si una contradicció bloqueja una tasca, exposar-la abans de triar una regla.
+- No inventar funcionalitats, resultats de proves ni historial de Git.
+- No fer commits ni push sense instrucció de l'usuari per a aquesta acció.
+- No instal·lar dependències noves ni modificar l'amfitrió o altres carpetes.
+- No incloure secrets, cookies, .env, dades personals ni PDFs docents al repositori públic.
+- No exposar la baralla controlada de proves en cap endpoint ni control de producció.
+- No enviar al navegador cartes ocultes ni la baralla restant.
+- Limitar la configuració a requirements.txt i .devcontainer del projecte.
+- Les proves automàtiques no substitueixen revisar Canvas, teclat i accessibilitat al navegador.

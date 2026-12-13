@@ -1,0 +1,95 @@
+:root {
+    color-scheme: dark;
+    --fons: #07130d;
+    --fons-alt: #12301f;
+    --text: #f2f5ef;
+    --text-suau: #b9c8bd;
+    --accent: #d8b25a;
+    --accent-fort: #f2c14e;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 50% 0%, var(--fons-alt) 0%, var(--fons) 62%);
+    color: var(--text);
+}
+
+main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+h1 {
+    margin: 0.25rem 0 1rem;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid rgba(216, 178, 90, 0.35);
+    border-radius: 1rem;
+    background: #0d3d26;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+p {
+    margin: 0.85rem 0 0;
+    color: var(--text-suau);
+    line-height: 1.45;
+}
+
+#resum {
+    min-height: 1.5em;
+}
+
+#resultat {
+    min-height: 1.5em;
+    color: var(--accent-fort);
+    font-weight: 600;
+}
+
+div[role="group"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
+button {
+    padding: 0.65rem 1.1rem;
+    border: 1px solid rgba(216, 178, 90, 0.5);
+    border-radius: 0.6rem;
+    background: linear-gradient(180deg, #1d6f48, #145536);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #247f55, #176140);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+canvas:focus-visible {
+    outline: 3px solid var(--accent-fort);
+    outline-offset: 3px;
+}

@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5 i 1.6
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6 i 1.7
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -54,7 +54,7 @@ s'han implementat i verificat amb pytest; la resta de tasques continuen pendents
   Escenaris: GS-04 a GS-08, GS-18.
   Dependència: 1.5. Verificació: pytest HTTP i peticions simultànies/obsoletes.
 
-- [ ] **1.7 - Dibuix de joc Canvas.** Crear mòdul de dibuix a
+- [x] **1.7 - Dibuix de joc Canvas.** Crear mòdul de dibuix a
   `src/static/render.js` i estil bàsic: mans, revers, punts i resultat a
   partir de la vista pública, sense calcular regles ni accedir a cartes ocultes.
   Requisits: RF-01, RF-04, RF-10, RNF-01, RNF-02.
@@ -351,3 +351,18 @@ Comandes i resultat real (nombre de proves / errors): python -m pytest test/test
 Comprovacions manuals i resultat: no aplicable en aquesta tasca; les rutes, els errors i el JSON s'han comprovat amb el client de proves de Flask. No s'ha arrencat el navegador perquè la interacció visual correspon a les tasques 1.7 i 1.7b.
 Limitacions o incidències pendents: el dibuix Canvas, el transport HTTP del navegador i els textos de resultat corresponen a les tasques 1.7, 1.7b i 1.7c; les apostes i els naturals de v2 no formen part d'aquesta tasca. Sense commit ni push per instrucció.
 ```
+
+### Tasca 1.7
+
+```text
+Tasca: 1.7 - Dibuix de joc Canvas
+Fitxers i comportament modificats: src/static/render.js (mòdul ES amb export function renderitzar(dades) i exposició window.renderitzar; dibuixa fons de taula verd, capçalera i estat, mans de jugador i crupier, cartes, reversos, punts i missatge de resultat a partir de la vista pública; no calcula regles ni llegeix cartes ocultes, només usa crupier.cartes i crupier.ocultes); src/static/estil.css (estil extret de la plantilla i ampliat: fons, tauler, textos, controls i focus visible); src/templates/index.html (enllaç a estil.css i script type=module de render.js, sense estil inline); test/test_render.py (2 proves d'integració: la pàgina enllaça els recursos i Flask els serveix amb el tipus correcte).
+Requisits i escenaris verificats: RF-01 (representació Canvas sense frameworks), RF-04 (mans i punts visibles; el crupier es dibuixa amb les cartes visibles i el comptador d'ocultes), RF-10 (missatge Has guanyat/Has perdut/Empat a partir del resultat estructurat), RNF-01 i RNF-02 (el mòdul només consumeix la vista pública i no accedeix a dades de cartes ocultes); GS-01 (taula preparada), GS-02 (mans i reversos) i GS-06 (missatge de resultat) coberts per la representació.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_render.py -q -> 2 failed abans d'implementar (recursos absents); després de crear els fitxers, 2 passed in 0.26s, 0 errors. python -m pytest test -q -> 85 passed in 1.13s, 0 errors. git diff --check -> sense eixides (codi 0).
+Comprovacions manuals i resultat: no s'ha pogut fer inspecció visual dins del contenidor perquè no hi ha navegador, node, Playwright ni Selenium instal·lats. La comprovació visual amb estats controlats queda delegada a Codex amb Playwright fora del contenidor; es pot cridar window.renderitzar(dades) o importar { renderitzar } des de /static/render.js.
+Limitacions o incidències pendents: el transport HTTP, els controls i l'adaptació/resum textual corresponen a les tasques 1.7b i 1.7c. Sense commit ni push per instrucció.
+```
+
+### Comprovacio visual de Codex - tasca 1.7
+
+Playwright extern amb Chrome existent (Browser plugin not available), http://localhost:5000, viewport 1280x720. Verificades identitat de pagina Blackjack, contingut visible, ausencia de pagina en blanc o overlay, i consola sense errors. S ha cridat renderitzar amb les vistes publiques reals de PREPARADA i TORN_JUGADOR obtingudes de Flask: taula verda, cartes llegibles, punts i revers del crupier visibles. Captura guardada fora del repositori. Els controls HTTP i el resum textual encara corresponen a 1.7b/1.7c.

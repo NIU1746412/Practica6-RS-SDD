@@ -165,6 +165,16 @@ def _liquidar_ronda(sessio):
     sessio.estadistiques.registrar(
         ronda.resultat, es_natural(ronda.jugador)
     )
+    sessio.historial.insert(0, {
+        "numero": sessio.estadistiques.jugades,
+        "punts_jugador": ronda.punts_jugador(),
+        "punts_crupier": ronda.punts_crupier(),
+        "resultat": dict(ronda.resultat),
+        "natural": es_natural(ronda.jugador),
+        "aposta_meitats": ronda.aposta_meitats,
+        "benefici_net_meitats": ronda.benefici_net_meitats(),
+        "saldo_final_meitats": sessio.saldo_meitats,
+    })
     ronda.liquidada = True
 
 
@@ -174,13 +184,15 @@ def vista_publica(sessio):
         dades["revisio"] = sessio.revisio
         dades["saldo_meitats"] = sessio.saldo_meitats
         dades["estadistiques"] = sessio.estadistiques.a_diccionari()
+        dades["historial"] = list(sessio.historial)
         return dades
     return vista_inicial(
-        sessio.revisio, sessio.saldo_meitats, sessio.estadistiques
+        sessio.revisio, sessio.saldo_meitats, sessio.estadistiques,
+        sessio.historial,
     )
 
 
-def vista_inicial(revisio=0, saldo_meitats=2000, estadistiques=None):
+def vista_inicial(revisio=0, saldo_meitats=2000, estadistiques=None, historial=None):
     if estadistiques is None:
         estadistiques = Estadistiques()
     return {
@@ -193,4 +205,5 @@ def vista_inicial(revisio=0, saldo_meitats=2000, estadistiques=None):
         "saldo_meitats": saldo_meitats,
         "aposta_meitats": 0,
         "estadistiques": estadistiques.a_diccionari(),
+        "historial": list(historial or []),
     }

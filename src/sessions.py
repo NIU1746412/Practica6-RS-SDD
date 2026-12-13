@@ -10,6 +10,7 @@ class Sessio:
         self.revisio = 0
         self.saldo_meitats = 2000
         self.estadistiques = Estadistiques()
+        self.historial = []
         self.bloqueig = threading.RLock()
         self.ronda = None
 

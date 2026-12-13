@@ -14,9 +14,9 @@ CAMPS_CONTRACTE = {
     "saldo_meitats",
     "aposta_meitats",
     "estadistiques",
+    "historial",
 }
 CAMPS_FUTURS = {
-    "historial",
     "bots",
 }
 

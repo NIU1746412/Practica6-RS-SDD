@@ -8,8 +8,8 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8, 1.9, 2.1, 2.2 i 2.3
-s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
+Base documental inicial preparada amb Codex. Progres vigent a la checklist.
+Continuacio amb Codex autoritzada per l'equip en esgotar el pla gratuit d'OpenCode.
 
 ## Increment 1 - v1.0, ronda bàsica
 
@@ -112,7 +112,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenari: GS-13 (estadístiques). Dependència: 2.2.
   Verificació: pytest de seqüències, empats i natural empatat.
 
-- [ ] **2.4 - Historial de sessió.** Registrar un resultat complet per ronda,
+- [x] **2.4 - Historial de sessió.** Registrar un resultat complet per ronda,
   ordenar més recent primer i conservar-lo en nova ronda/recàrrega.
   Requisit: RF-20. Escenaris: GS-13 (historial), GS-12 (unicitat).
   Dependència: 2.3. Verificació: pytest de camps, ordre, saldo i no duplicació.
@@ -471,4 +471,8 @@ Comprovacions manuals i resultat: servidor real a 127.0.0.1:5013 amb curl i cook
 Limitacions o incidències pendents: no hi ha navegador dins del contenidor; la presentació dels comptadors, percentatge i ratxa al navegador correspon a 2.6b. L'historial de sessió (RF-20) correspon a 2.4. Sense commit ni push; no s'anticipa la tasca 2.4.
 ```
 
+### Tasca 2.4 - continuacio amb Codex
 
+RF-20, GS-13 i GS-12: historial complet ordenat de mes recent a mes antic, imports en mitges fitxes, naturalesa de la ma, punts finals i saldo resultant. Només s'afegeix en liquidar una ronda i es conserva en consultar/preparar la seguent; una peticio repetida no duplica entrades. Proves de sequencia amb aposta senar i aillament entre clients. Contractes anteriors ampliats amb historial.
+
+Verificacio real: python -m pytest test -q -> 148 passed in 1.66s. git diff --check sense errors.

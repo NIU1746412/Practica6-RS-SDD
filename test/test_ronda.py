@@ -51,6 +51,7 @@ def test_iniciar_reparteix_en_ordre_i_oculta_la_carta_del_crupier():
         "saldo_meitats",
         "aposta_meitats",
         "estadistiques",
+        "historial",
     }
     assert dades["estat"] == "TORN_JUGADOR"
     assert dades["revisio"] == 1

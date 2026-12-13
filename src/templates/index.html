@@ -11,6 +11,13 @@
     <main>
         <h1>Blackjack</h1>
 
+        <section class="resum-sessio" aria-label="Saldo de la sessió">
+            <div>Inicial<strong>1.000 fitxes</strong></div>
+            <div>Saldo actual<strong id="saldo-actual">—</strong></div>
+            <div>Balanç<strong id="balanc-sessio">—</strong></div>
+            <div>Aposta activa<strong id="aposta-activa">0</strong></div>
+        </section>
+
         <canvas id="taula" width="960" height="540"
                 aria-label="Taula de blackjack" aria-describedby="resum"
                 role="img">
@@ -20,6 +27,21 @@
         <p id="resum">Taula preparada. Encara no s'ha repartit cap carta.</p>
         <p id="resultat" aria-live="polite" aria-atomic="true"></p>
         <p id="error" role="status"></p>
+
+        <fieldset id="controls-aposta">
+            <legend>La teva aposta · fitxes virtuals</legend>
+            <label for="aposta">Import en fitxes (mínim 10)</label>
+            <input id="aposta" type="number" min="10" step="1" value="10"
+                   inputmode="numeric" aria-describedby="saldo-previst">
+            <div class="fitxes" aria-label="Compondre aposta">
+                <button type="button" data-fitxa="10">+10</button>
+                <button type="button" data-fitxa="25">+25</button>
+                <button type="button" data-fitxa="50">+50</button>
+                <button type="button" id="esborrar-aposta">Esborrar aposta</button>
+            </div>
+            <p id="saldo-previst"></p>
+        </fieldset>
+        <p id="estat-baralla">Baralla: pendent de repartir</p>
 
         <div role="group" aria-label="Controls de la ronda">
             <button type="button" id="boto-repartir">Repartir</button>

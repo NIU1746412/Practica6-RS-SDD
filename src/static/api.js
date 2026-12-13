@@ -69,17 +69,17 @@ export async function carregar_estat() {
   return llegir_resposta(resposta);
 }
 
-async function enviar_accio(ruta, revisio) {
+async function enviar_accio(ruta, revisio, extres = {}) {
   const resposta = await demanar(ruta, {
     method: "POST",
     headers: CAPCALERES_JSON,
-    body: JSON.stringify({ revisio }),
+    body: JSON.stringify({ revisio, ...extres }),
   });
   return llegir_resposta(resposta);
 }
 
-export function iniciar_ronda(revisio) {
-  return enviar_accio("/api/ronda", revisio);
+export function iniciar_ronda(revisio, aposta) {
+  return enviar_accio("/api/ronda", revisio, { aposta });
 }
 
 export function demanar_carta(revisio) {

@@ -6,6 +6,7 @@ import {
   plantar_jugador,
 } from "./api.js";
 import { renderitzar } from "./render.js";
+import { fitxes } from "./presentacio.js";
 
 const TEXT_RESULTAT = {
   victoria: "Has guanyat",
@@ -16,6 +17,7 @@ const TEXT_RESULTAT = {
 const TEXT_MOTIU = {
   exces: "per exc\u00e9s",
   comparacio: "per comparaci\u00f3",
+  natural: "blackjack natural",
 };
 
 const NOM_PAL = {
@@ -35,12 +37,32 @@ const boto_tancar_regles = document.getElementById("boto-tancar-regles");
 const resum = document.getElementById("resum");
 const resultat = document.getElementById("resultat");
 const error = document.getElementById("error");
+const aposta = document.getElementById("aposta");
+const controls_aposta = document.getElementById("controls-aposta");
 
 let estat_actual = null;
 let ocupat = false;
 
 function iniciar() {
-  boto_repartir.addEventListener("click", () => executar_mutacio(iniciar_ronda));
+  boto_repartir.addEventListener("click", () =>
+    executar_mutacio((revisio) => iniciar_ronda(revisio, llegir_aposta())));
+  aposta.addEventListener("input", actualitzar_controls);
+  document.getElementById("esborrar-aposta").addEventListener("click", () => {
+    aposta.value = "0";
+    actualitzar_controls();
+  });
+  document.querySelectorAll("[data-fitxa]").forEach((boto) => {
+    boto.addEventListener("click", () => {
+      const proposta = (llegir_aposta() || 0) + Number(boto.dataset.fitxa);
+      if (proposta * 2 > estat_actual.saldo_meitats) {
+        mostrar_error("Aposta superior al saldo disponible");
+        return;
+      }
+      aposta.value = proposta;
+      mostrar_error("");
+      actualitzar_controls();
+    });
+  });
   boto_demanar.addEventListener("click", () => executar_mutacio(demanar_carta));
   boto_plantar.addEventListener("click", () => executar_mutacio(plantar_jugador));
   boto_nova_ronda.addEventListener("click", () => executar_mutacio(nova_ronda));
@@ -159,10 +181,14 @@ async function carregar_inicial() {
 }
 
 function aplicar_estat(dades) {
+  if (dades.estat === "PREPARADA" && estat_actual?.estat !== "PREPARADA") {
+    aposta.value = "10";
+  }
   estat_actual = dades;
   renderitzar(dades);
   actualitzar_resum(dades);
   actualitzar_resultat(dades);
+  actualitzar_saldo(dades);
   actualitzar_controls();
 }
 
@@ -225,7 +251,11 @@ function actualitzar_resultat(dades) {
       dades.resultat.motiu && TEXT_MOTIU[dades.resultat.motiu]
         ? ` (${TEXT_MOTIU[dades.resultat.motiu]})`
         : "";
-    resultat.textContent = `${TEXT_RESULTAT[dades.resultat.tipus]}${motiu}.`;
+    const net = dades.saldo_meitats -
+      (dades.historial?.[0]?.saldo_final_meitats ?? dades.saldo_meitats);
+    const benefici = dades.historial?.[0]?.benefici_net_meitats ?? net;
+    resultat.textContent = `${TEXT_RESULTAT[dades.resultat.tipus]}${motiu}. ` +
+      `Benefici net: ${benefici > 0 ? "+" : ""}${fitxes(benefici)} fitxes.`;
     return;
   }
   resultat.textContent = "";
@@ -236,11 +266,33 @@ function actualitzar_controls() {
   const jugador = estat_actual ? estat_actual.jugador : null;
   const punts_jugador = jugador ? jugador.punts : 0;
 
-  boto_repartir.disabled = ocupat || estat !== "PREPARADA";
+  const proposta = llegir_aposta();
+  const saldo = estat_actual?.saldo_meitats ?? 0;
+  boto_repartir.disabled = ocupat || estat !== "PREPARADA" ||
+    !Number.isSafeInteger(proposta) || proposta < 10 || proposta * 2 > saldo;
+  controls_aposta.disabled = ocupat || estat !== "PREPARADA" || saldo < 20;
+  document.getElementById("saldo-previst").textContent =
+    saldo < 20
+      ? "Saldo insuficient. Reinicia la sessio per continuar."
+      : `Saldo previst després d'apostar: ${Number.isSafeInteger(proposta) &&
+          proposta >= 0 && proposta * 2 <= saldo ? fitxes(saldo - proposta * 2) : "—"} fitxes.`;
   boto_demanar.disabled =
     ocupat || estat !== "TORN_JUGADOR" || punts_jugador >= 21;
   boto_plantar.disabled = ocupat || estat !== "TORN_JUGADOR";
   boto_nova_ronda.disabled = ocupat || estat !== "RESOLTA";
+}
+
+function llegir_aposta() {
+  return aposta.value.trim() ? Number(aposta.value) : NaN;
+}
+
+function actualitzar_saldo(dades) {
+  document.getElementById("saldo-actual").textContent = `${fitxes(dades.saldo_meitats)} fitxes`;
+  document.getElementById("balanc-sessio").textContent = `${fitxes(dades.saldo_meitats - 2000)} fitxes`;
+  document.getElementById("aposta-activa").textContent = `${fitxes(dades.aposta_meitats)} fitxes`;
+  aposta.max = Math.floor(dades.saldo_meitats / 2);
+  document.getElementById("estat-baralla").textContent = dades.cartes_restants == null
+    ? "Baralla: pendent de repartir" : `Baralla: ${dades.cartes_restants}/52`;
 }
 
 async function executar_mutacio(operacio) {

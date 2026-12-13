@@ -124,7 +124,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenaris: GS-14, GS-15 (API). Dependència: 2.4.
   Verificació: pytest; petició anterior al reinici continua sent obsoleta.
 
-- [ ] **2.6 - Interfície d'aposta i saldo.** Incorporar camp numèric,
+- [x] **2.6 - Interfície d'aposta i saldo.** Incorporar camp numèric,
   fitxes +10/+25/+50, Esborrar aposta, saldo actual/previst, resultat net i
   indicadors RF-27 a partir de la vista pública existent. Mostrar
   mitges fitxes exactes i bloquejar repartiment amb proposta invàlida.
@@ -482,3 +482,9 @@ Verificacio real: python -m pytest test -q -> 148 passed in 1.66s. git diff --ch
 RF-21/RF-23/RF-13, GS-14 i GS-15: endpoint de reinici reutilitzant validacio i bloqueig de sessio. Restableix saldo, estadistiques i historial, conserva identificador i incrementa revisio; rebutja ronda activa i revisions antigues. Proves amb saldo 0, 9.5 i 10 fitxes. Contracte de rutes de la prova historica ampliat per v2. La confirmacio de la UI es desenvolupa a 2.6c.
 
 Verificacio real: python -m pytest test -q -> 152 passed in 1.77s. git diff --check sense errors.
+
+### Tasca 2.6 - continuacio amb Codex
+
+RF-14 a RF-18, RF-21, RF-25/26/27; GS-10/12/14/19/20. Interficie amb camp numeric, fitxes +10/+25/+50, esborrar, saldo actual i previst, balanc, aposta cobrada i baralla. Nomes POST iniciar cobra fitxes; controls bloquejats durant ronda i validacio de proposta abans de repartir. Playwright/Chrome: esborrar+25+25 mostra proposta50 i saldo1000, previst950; aposta11 arriba al servidor i bloqueja edicio. Vista390x844 sense overflow i consola sense errors. Imports presentats amb decimals exactes de mitja fitxa.
+
+Verificacio real: python -m pytest test -q -> 152 passed in 1.67s. git diff --check sense errors.

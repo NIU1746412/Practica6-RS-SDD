@@ -8,8 +8,8 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2 i 1.3 s'han
-implementat i verificat amb pytest; la resta de tasques continuen pendents.
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3 i 1.4
+s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
 
@@ -34,7 +34,7 @@ implementat i verificat amb pytest; la resta de tasques continuen pendents.
   Escenaris: GS-09, GS-02 (vista). Dependència: 1.2.
   Verificació: pytest amb dos clients independents i inspecció del JSON.
 
-- [ ] **1.4 - Iniciar ronda i validar peticions.** Implementar POST /api/ronda,
+- [x] **1.4 - Iniciar ronda i validar peticions.** Implementar POST /api/ronda,
   ordre de repartiment, ocultació, validació JSON/revisió/estat i rebuig de
   peticions obsoletes. No implementar apostes encara.
   Requisits: RF-02, RF-04, RF-13, RNF-02, RNF-07.
@@ -306,4 +306,26 @@ Requisits i escenaris verificats: RNF-02 (la vista pública no inclou baralla, p
 Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_sessions.py -q -> 10 passed in 0.38s, 0 errors. python -m pytest test -q -> 26 passed in 0.37s, 0 errors.
 Comprovacions manuals i resultat: no aplicable en aquesta tasca; la cookie, l'aïllament i la serialització s'han comprovat amb el client de proves de Flask i inspecció del JSON. No s'ha arrencat el navegador perquè la ronda i la representació Canvas corresponen a tasques posteriors.
 Limitacions o incidències pendents: la ronda, les cartes ocultes reals i les mutacions de revisió corresponen a la tasca 1.4; el bloqueig per sessió ja existeix però la seva prova de concurrència completa s'abordarà quan hi hagi mutacions.
+```
+
+### Tasca 1.4
+
+```text
+Tasca: 1.4 - Iniciar ronda i validar peticions
+Fitxers i comportament modificats: src/joc.py (Carta.a_diccionari i classe Ronda amb repartiment altern jugador/crupier, estat TORN_JUGADOR, carta del crupier oculta i vista pública amb cartes_restants); src/app.py (POST /api/ronda amb validació de JSON i revisió, sessió existent, estat PREPARADA, increment únic de revisió, bloqueig de sessió i baralla injectable per a proves); test/test_ronda.py (13 proves noves).
+Requisits i escenaris verificats: RF-02 (baralla nova i repartiment altern), RF-04 (només la primera carta del crupier visible i punts visibles), RF-13 (accions incompatibles amb 409 Accio no permesa), RNF-02 (la resposta no conté la carta oculta, el seu pal ni el total real del crupier) i RNF-07 (revisió i peticions repetides o simultànies). GS-02 verificat amb baralla controlada 10,9,7,K: jugador 10 i 7 amb 17 punts, crupier visible 9 amb 9 punts i 1 oculta, 48 cartes restants i estat TORN_JUGADOR. GS-08 (inici repetit i doble inici simultani) i GS-18 (format incorrecte amb 400 Peticio invalida) verificats, incloent que cap error modifica cartes, revisió ni estat. No s'ha implementat aposta ni naturals de v2.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_ronda.py -q -> 13 passed in 0.29s, 0 errors. python -m pytest test -q -> 39 passed in 0.53s, 0 errors.
+Comprovacions manuals i resultat: no aplicable en aquesta tasca; el repartiment, l'ocultació i els errors s'han comprovat amb el client de proves de Flask i inspecció del JSON. No s'ha arrencat el navegador perquè la representació Canvas correspon a la tasca 1.7.
+Limitacions o incidències pendents: el torn del crupier, la comparació de mans, les accions del jugador i la nova ronda corresponen a les tasques 1.5 i 1.6; les apostes i els naturals de v2 no formen part d'aquesta tasca.
+```
+
+### Revisió de la tasca 1.4
+
+```text
+Tasca: 1.4 - Revisió externa (sense avançar a 1.5)
+Fitxers i comportament modificats: src/joc.py (eliminada la línia buida sobrant al final del fitxer, sense canvis de comportament); TASKS.md (resum inicial actualitzat amb 1.1, 1.2, 1.3 i 1.4 completades i registre d'aquesta revisió).
+Requisits i escenaris verificats: revisada la concordança de RF-02, RF-04, RF-13, RNF-02 i RNF-07 amb src/app.py (POST /api/ronda) i src/joc.py (Ronda i vista_publica); GS-02, GS-08 (inici) i GS-18 (format) coberts per test/test_ronda.py. No s'ha modificat AGENTS.md ni SPECIFICATIONS.md.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test -q -> 39 passed in 0.58s, 0 errors. git diff --check -> sense eixides (codi 0) després de la correcció; abans detectava src/joc.py:111: new blank line at EOF.
+Comprovacions manuals i resultat: no aplicable; revisió de codi i del JSON amb el client de proves de Flask. No s'ha arrencat el navegador.
+Limitacions o incidències pendents: cap incidència a la tasca 1.4. Sense commit ni push per instrucció; tasques 1.5 i posteriors continuen pendents.
 ```

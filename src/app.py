@@ -1,14 +1,19 @@
 from flask import Flask, jsonify, render_template, request
 
+from src.joc import Baralla, Ronda
 from src.sessions import MagatzemSessions
 
 COOKIE_SESSIO = "sessio"
 
 
-def create_app():
+def create_app(baralla_factory=None):
     app = Flask(__name__)
     if app.config.get("SECRET_KEY") is None:
         app.config["SECRET_KEY"] = "desenvolupament"
+
+    if baralla_factory is None:
+        baralla_factory = _baralla_barrejada
+    app.extensions["baralla_factory"] = baralla_factory
 
     magatzem = MagatzemSessions()
     app.extensions["magatzem_sessions"] = magatzem
@@ -34,12 +39,49 @@ def create_app():
             )
         return resposta
 
+    @app.post("/api/ronda")
+    def iniciar_ronda():
+        dades = request.get_json(silent=True)
+        if not isinstance(dades, dict) or not _revisio_valida(
+            dades.get("revisio")
+        ):
+            return jsonify(error="Peticio invalida"), 400
+
+        sessio = _obtenir_sessio(magatzem)
+        if sessio is None:
+            return jsonify(error="Accio no permesa"), 409
+
+        with sessio.bloqueig:
+            if (
+                dades["revisio"] != sessio.revisio
+                or sessio.ronda is not None
+            ):
+                return jsonify(error="Accio no permesa"), 409
+
+            sessio.ronda = Ronda(app.extensions["baralla_factory"]())
+            sessio.revisio += 1
+            return jsonify(vista_publica(sessio))
+
     return app
 
 
-def _obtenir_o_crear_sessio(magatzem):
+def _baralla_barrejada():
+    baralla = Baralla()
+    baralla.barrejar()
+    return baralla
+
+
+def _revisio_valida(valor):
+    return isinstance(valor, int) and not isinstance(valor, bool)
+
+
+def _obtenir_sessio(magatzem):
     identificador = request.cookies.get(COOKIE_SESSIO)
-    sessio = magatzem.obtenir(identificador)
+    return magatzem.obtenir(identificador)
+
+
+def _obtenir_o_crear_sessio(magatzem):
+    sessio = _obtenir_sessio(magatzem)
     if sessio is None:
         return magatzem.crear(), True
     return sessio, False
@@ -47,7 +89,9 @@ def _obtenir_o_crear_sessio(magatzem):
 
 def vista_publica(sessio):
     if sessio.ronda is not None:
-        return sessio.ronda.vista_publica()
+        dades = sessio.ronda.vista_publica()
+        dades["revisio"] = sessio.revisio
+        return dades
     return vista_inicial(sessio.revisio)
 
 

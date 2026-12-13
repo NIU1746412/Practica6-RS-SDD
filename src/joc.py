@@ -24,6 +24,9 @@ class Carta:
     pal: str
     valor: str
 
+    def a_diccionari(self):
+        return {"pal": self.pal, "valor": self.valor}
+
 
 def crear_baralla():
     return [Carta(pal, valor) for pal in PALS for valor in VALORS]
@@ -66,3 +69,42 @@ def calcular_punts(cartes):
             total += 10
 
     return total
+
+
+class Ronda:
+    def __init__(self, baralla):
+        self.baralla = baralla
+        self.estat = "TORN_JUGADOR"
+        self.jugador = []
+        self.crupier = []
+        self.ocultes = 1
+        self.resultat = None
+        self._repartir()
+
+    def _repartir(self):
+        for _ in range(2):
+            self.jugador.append(self.baralla.extreure())
+            self.crupier.append(self.baralla.extreure())
+
+    def vista_publica(self):
+        if self.ocultes:
+            cartes_visibles = self.crupier[: -self.ocultes]
+        else:
+            cartes_visibles = list(self.crupier)
+
+        return {
+            "estat": self.estat,
+            "jugador": {
+                "cartes": [carta.a_diccionari() for carta in self.jugador],
+                "punts": calcular_punts(self.jugador),
+            },
+            "crupier": {
+                "cartes": [
+                    carta.a_diccionari() for carta in cartes_visibles
+                ],
+                "punts": calcular_punts(cartes_visibles),
+                "ocultes": self.ocultes,
+            },
+            "resultat": self.resultat,
+            "cartes_restants": self.baralla.cartes_restants,
+        }

@@ -1,12 +1,15 @@
 import secrets
 import threading
 
+from src.joc import Estadistiques
+
 
 class Sessio:
     def __init__(self, identificador):
         self.identificador = identificador
         self.revisio = 0
         self.saldo_meitats = 2000
+        self.estadistiques = Estadistiques()
         self.bloqueig = threading.RLock()
         self.ronda = None
 

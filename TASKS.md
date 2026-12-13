@@ -8,7 +8,7 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8, 1.9, 2.1 i 2.2
+Base documental inicial preparada amb Codex. Les tasques 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.7b, 1.7c, 1.8, 1.9, 2.1, 2.2 i 2.3
 s'han implementat i verificat amb pytest; la resta de tasques continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
@@ -106,7 +106,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenaris: GS-11, GS-12, GS-18. Dependència: 2.1.
   Verificació: pytest motor/HTTP i repetició de peticions de tancament.
 
-- [ ] **2.3 - Estadístiques.** Actualitzar comptadors, naturals, percentatge i
+- [x] **2.3 - Estadístiques.** Actualitzar comptadors, naturals, percentatge i
   ratxa exclusivament en resoldre. Inicialitzar a zero i conservar en nova ronda.
   Requisits: RF-14 (comptadors), RF-19.
   Escenari: GS-13 (estadístiques). Dependència: 2.2.
@@ -459,4 +459,16 @@ Comandes i resultat real (nombre de proves / errors): python -m pytest test/test
 Comprovacions manuals i resultat: servidor real a 127.0.0.1:5011 i 5012 amb curl i cookiejar. GET /api/estat -> PREPARADA saldo 2000; POST /api/ronda amb aposta 10 -> TORN_JUGADOR, aposta 20 mitges, saldo 1980 i 48 cartes restants; POST /api/plantar d'una ronda perduda 8 vs 18 -> RESOLTA, derrota per comparació, saldo 1980 (retorn 0). La liquidació de naturals, empats i victòries deterministes s'ha verificat amb pytest HTTP i baralles injectades, no amb el servidor aleatori. Processos propis aturats després de cada comprovació.
 Limitacions o incidències pendents: no hi ha navegador dins del contenidor; la presentació de benefici net, saldo, estadístiques i historial al navegador correspon a les tasques 2.3, 2.4 i 2.6. Sense commit ni push; no s'anticipa la tasca 2.3.
 ```
+
+### Tasca 2.3
+
+```text
+Tasca: 2.3 - Estadístiques
+Fitxers i comportament modificats: src/joc.py (nova classe Estadistiques amb jugades, victories, derrotes, empats i naturals, ratxa de V/D consecutives que un empat posa a zero, percentatge de victories a un decimal i a_diccionari per a la vista pública); src/sessions.py (Sessio inicialitza Estadistiques a zero); src/app.py (la vista pública i la vista inicial inclouen estadistiques; _liquidar_ronda registra el resultat i el natural del jugador una sola vegada, dins del bloqueig i del flag liquidada); test/test_estadistiques.py (9 proves: zero inicial, victoria ordinaria, sequencia GS-13 victoria/derrota/empat/natural amb saldo 2030 mitges, dues victories 2V, empat posa la ratxa a zero, dues derrotes 2D, natural empatat compta natural i empat sense victoria, no actualitzar en demanar sense resoldre i actualitzar una sola vegada); test/test_ronda.py, test/test_sessions.py i test/test_validacio_v1.py (contracte públic ampliat amb el camp estadistiques).
+Requisits i escenaris verificats: RF-14 pel que fa als comptadors inicials a zero; RF-19 (en resoldre s'incrementa jugades i exactament un comptador de victoria/derrota/empat, el natural del jugador compta com a natural i també segons el resultat, i s'actualitzen percentatge i ratxa). GS-13: 4 rondes amb aposta 10 (victoria ordinaria, derrota, empat i victoria natural) donen jugades 4, victories 2, derrotes 1, empats 1, naturals 1, percentatge 50,0%, ratxa 1 V i saldo 1015 fitxes; l'empat posa la ratxa a 0; dues victories donen 2 V; dues derrotes donen 2 D; un natural empatat incrementa naturals i empats sense victories; les estadistiques inicials són zero i es conserven en preparar una nova ronda. RNF-07: la seqüència es registra una sola vegada i repetir el tancament retorna 409 sense duplicar comptadors. Forma pública del camp: jugades, victories, derrotes, empats, naturals, percentatge_victories (float d'un decimal, 0.0 sense jugades) i ratxa {tipus: "V"/"D"/null, longitud}.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test/test_estadistiques.py -q -> 9 passed in 0.15s, 0 errors. python -m pytest test -q -> 146 passed in 0.78s, 0 errors (abans 137). No s'executa git diff --check perquè el directori no és un repositori Git; no s'ha fet cap commit ni push.
+Comprovacions manuals i resultat: servidor real a 127.0.0.1:5013 amb curl i cookiejar. GET /api/estat -> estadistiques a zero (jugades 0, percentatge 0.0, ratxa tipus null). POST /api/ronda amb aposta 10 i POST /api/plantar d'una ronda guanyada per excés del crupier (14 vs 23) -> RESOLTA amb jugades 1, victories 1, percentatge 100.0, ratxa 1 V i saldo 2020 mitges (net +10). Les seqüències deterministes s'han verificat amb pytest HTTP i baralles injectades, no amb el servidor aleatori. Procés propi aturat després de la comprovació.
+Limitacions o incidències pendents: no hi ha navegador dins del contenidor; la presentació dels comptadors, percentatge i ratxa al navegador correspon a 2.6b. L'historial de sessió (RF-20) correspon a 2.4. Sense commit ni push; no s'anticipa la tasca 2.4.
+```
+
 

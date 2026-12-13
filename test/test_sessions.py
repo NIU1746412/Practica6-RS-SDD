@@ -123,6 +123,7 @@ def test_vista_publica_no_exposa_baralla_ni_cartes(client):
         "cartes_restants",
         "saldo_meitats",
         "aposta_meitats",
+        "estadistiques",
     }
     assert dades["saldo_meitats"] == 2000
     assert dades["aposta_meitats"] == 0

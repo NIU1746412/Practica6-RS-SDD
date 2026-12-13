@@ -80,6 +80,62 @@ def es_natural(cartes):
     )
 
 
+class Estadistiques:
+    def __init__(self):
+        self.jugades = 0
+        self.victories = 0
+        self.derrotes = 0
+        self.empats = 0
+        self.naturals = 0
+        self.ratxa_tipus = None
+        self.ratxa_longitud = 0
+
+    def _registrar_ratxa(self, tipus):
+        if self.ratxa_tipus == tipus:
+            self.ratxa_longitud += 1
+        else:
+            self.ratxa_tipus = tipus
+            self.ratxa_longitud = 1
+
+    def registrar(self, resultat, natural):
+        self.jugades += 1
+        tipus = resultat["tipus"]
+        if tipus == "victoria":
+            self.victories += 1
+            self._registrar_ratxa("V")
+        elif tipus == "derrota":
+            self.derrotes += 1
+            self._registrar_ratxa("D")
+        else:
+            self.empats += 1
+            self.ratxa_tipus = None
+            self.ratxa_longitud = 0
+        if natural:
+            self.naturals += 1
+
+    def percentatge_victories(self):
+        if self.jugades == 0:
+            return 0.0
+        decimes = (
+            1000 * self.victories + self.jugades // 2
+        ) // self.jugades
+        return decimes / 10
+
+    def a_diccionari(self):
+        return {
+            "jugades": self.jugades,
+            "victories": self.victories,
+            "derrotes": self.derrotes,
+            "empats": self.empats,
+            "naturals": self.naturals,
+            "percentatge_victories": self.percentatge_victories(),
+            "ratxa": {
+                "tipus": self.ratxa_tipus,
+                "longitud": self.ratxa_longitud,
+            },
+        }
+
+
 class Ronda:
     def __init__(self, baralla, aposta_meitats=0):
         self.baralla = baralla

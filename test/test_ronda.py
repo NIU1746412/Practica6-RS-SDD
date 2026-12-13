@@ -50,6 +50,7 @@ def test_iniciar_reparteix_en_ordre_i_oculta_la_carta_del_crupier():
         "cartes_restants",
         "saldo_meitats",
         "aposta_meitats",
+        "estadistiques",
     }
     assert dades["estat"] == "TORN_JUGADOR"
     assert dades["revisio"] == 1

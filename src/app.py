@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, render_template, request
 
-from src.joc import Baralla, Ronda
+from src.joc import Baralla, Estadistiques, Ronda, es_natural
 from src.sessions import MagatzemSessions
 
 COOKIE_SESSIO = "sessio"
@@ -162,6 +162,9 @@ def _liquidar_ronda(sessio):
     if ronda is None or ronda.liquidada or ronda.estat != "RESOLTA":
         return
     sessio.saldo_meitats += ronda.retorn_brut_meitats()
+    sessio.estadistiques.registrar(
+        ronda.resultat, es_natural(ronda.jugador)
+    )
     ronda.liquidada = True
 
 
@@ -170,11 +173,16 @@ def vista_publica(sessio):
         dades = sessio.ronda.vista_publica()
         dades["revisio"] = sessio.revisio
         dades["saldo_meitats"] = sessio.saldo_meitats
+        dades["estadistiques"] = sessio.estadistiques.a_diccionari()
         return dades
-    return vista_inicial(sessio.revisio, sessio.saldo_meitats)
+    return vista_inicial(
+        sessio.revisio, sessio.saldo_meitats, sessio.estadistiques
+    )
 
 
-def vista_inicial(revisio=0, saldo_meitats=2000):
+def vista_inicial(revisio=0, saldo_meitats=2000, estadistiques=None):
+    if estadistiques is None:
+        estadistiques = Estadistiques()
     return {
         "estat": "PREPARADA",
         "revisio": revisio,
@@ -184,4 +192,5 @@ def vista_inicial(revisio=0, saldo_meitats=2000):
         "cartes_restants": None,
         "saldo_meitats": saldo_meitats,
         "aposta_meitats": 0,
+        "estadistiques": estadistiques.a_diccionari(),
     }

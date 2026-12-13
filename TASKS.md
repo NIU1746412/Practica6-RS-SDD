@@ -8,12 +8,12 @@ codi: registrar comandes executades, resultat i comprovacions manuals.
 Els escenaris Gherkin són criteris; no són proves executables automàticament
 fins que es tradueixin a pytest. Les proves de navegador s'indiquen com a manuals.
 
-Base documental inicial preparada amb Codex. Cap tasca d'implementació ha
-començat. No s'ha executat pytest perquè encara no existeixen codi ni proves.
+Base documental inicial preparada amb Codex. La tasca 1.1 s'ha implementat i
+verificat amb pytest; la resta de tasques d'implementació continuen pendents.
 
 ## Increment 1 - v1.0, ronda bàsica
 
-- [ ] **1.1 - Esquelet Flask i taula inicial.** Crear `src/__init__.py`,
+- [x] **1.1 - Esquelet Flask i taula inicial.** Crear `src/__init__.py`,
   `src/app.py` amb fàbrica `create_app`, plantilla amb Canvas i controls HTML,
   i `test/conftest.py`. Crear prova GET / i GET /api/estat inicial.
   Requisits: RF-01, RNF-01, RNF-06. Escenari: GS-01. Dependències: cap.
@@ -274,3 +274,14 @@ Limitacions o incidències pendents:
 ```
 
 No inventar captures, resultats, autoria de generació ni commits.
+
+### Tasca 1.1
+
+```text
+Tasca: 1.1 - Esquelet Flask i taula inicial
+Fitxers i comportament modificats: src/__init__.py (paquet), src/app.py (fàbrica create_app, GET / i GET /api/estat), src/templates/index.html (Canvas, controls HTML, resum textual i regió aria-live), test/conftest.py (fixtures app i client), test/test_inicial.py (3 proves)
+Requisits i escenaris verificats: RF-01, RNF-01, RNF-06; GS-01 (estat inicial PREPARADA, mans buides i punts 0). GET /api/estat retorna revisio entera, jugador i crupier buits, ocultes 0, resultat null i cartes_restants null.
+Comandes i resultat real (nombre de proves / errors): python -m pytest test -q -> 3 passed in 0.18s, 0 errors.
+Comprovacions manuals i resultat: arrencada real amb python -m flask --app src.app run --host 127.0.0.1 --port 5000. GET / -> HTTP 200 amb el Canvas present; GET /api/estat -> HTTP 200 amb {"estat":"PREPARADA","revisio":0,"jugador":{"cartes":[],"punts":0},"crupier":{"cartes":[],"punts":0,"ocultes":0},"resultat":null,"cartes_restants":null}. Procés aturat després de la comprovació.
+Limitacions o incidències pendents: no s'ha revisat visualment el Canvas ni el focus al navegador; la representació gràfica, el transport HTTP i la interacció corresponen a les tasques 1.7, 1.7b i 1.7c.
+```

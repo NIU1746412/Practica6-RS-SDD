@@ -4,6 +4,7 @@ import {
   iniciar_ronda,
   nova_ronda,
   plantar_jugador,
+  reiniciar_sessio,
 } from "./api.js";
 import { renderitzar } from "./render.js";
 import { fitxes } from "./presentacio.js";
@@ -39,6 +40,8 @@ const resultat = document.getElementById("resultat");
 const error = document.getElementById("error");
 const aposta = document.getElementById("aposta");
 const controls_aposta = document.getElementById("controls-aposta");
+const boto_reiniciar = document.getElementById("boto-reiniciar");
+const dialeg_reiniciar = document.getElementById("dialeg-reiniciar");
 
 let estat_actual = null;
 let ocupat = false;
@@ -73,7 +76,20 @@ function iniciar() {
     tancar_regles();
   });
   dialeg_regles.addEventListener("close", sincronitzar_regles_tancades);
-  dialeg_regles.addEventListener("keydown", gestionar_tecles_regles);
+  dialeg_regles.addEventListener("keydown", gestionar_tecles_dialeg);
+  dialeg_reiniciar.addEventListener("keydown", gestionar_tecles_dialeg);
+  boto_reiniciar.addEventListener("click", () => dialeg_reiniciar.showModal());
+  document.getElementById("cancel-lar-reinici").addEventListener("click", () => dialeg_reiniciar.close());
+  dialeg_reiniciar.addEventListener("close", () => boto_reiniciar.focus());
+  document.getElementById("confirmar-reinici").addEventListener("click", async () => {
+    dialeg_reiniciar.close();
+    await executar_mutacio(async (revisio) => {
+      const dades = await reiniciar_sessio(revisio);
+      aposta.value = "10";
+      return dades;
+    });
+    boto_reiniciar.focus();
+  });
   carregar_inicial();
 }
 
@@ -123,12 +139,13 @@ function obtenir_controls_focusables(contenidor) {
   );
 }
 
-function gestionar_tecles_regles(event) {
-  if (event.key !== "Tab" || !dialeg_regles.open) {
+function gestionar_tecles_dialeg(event) {
+  const dialeg = event.currentTarget;
+  if (event.key !== "Tab" || !dialeg.open) {
     return;
   }
 
-  const controls = obtenir_controls_focusables(dialeg_regles);
+  const controls = obtenir_controls_focusables(dialeg);
   event.preventDefault();
 
   if (controls.length === 0) {
@@ -269,6 +286,7 @@ function actualitzar_controls() {
 
   const proposta = llegir_aposta();
   const saldo = estat_actual?.saldo_meitats ?? 0;
+  boto_reiniciar.disabled = ocupat || !estat || estat === "TORN_JUGADOR";
   boto_repartir.disabled = ocupat || estat !== "PREPARADA" ||
     !Number.isSafeInteger(proposta) || proposta < 10 || proposta * 2 > saldo;
   controls_aposta.disabled = ocupat || estat !== "PREPARADA" || saldo < 20;

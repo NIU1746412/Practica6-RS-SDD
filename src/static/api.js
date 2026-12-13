@@ -93,3 +93,7 @@ export function plantar_jugador(revisio) {
 export function nova_ronda(revisio) {
   return enviar_accio("/api/nova-ronda", revisio);
 }
+
+export function reiniciar_sessio(revisio) {
+  return enviar_accio("/api/reiniciar", revisio);
+}

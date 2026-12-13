@@ -67,9 +67,10 @@ def test_el_panell_descriu_les_regles_vigents_de_la_v1(client):
     assert "empaten" in text
 
 
-def test_el_panell_no_anuncia_apostes_ni_pagaments_de_v2(client):
+def test_el_panell_descriu_apostes_i_pagaments_de_v2(client):
     text = _llegir_panell(client).text().lower()
 
-    assert "aposta" not in text
-    assert "3:2" not in text
-    assert "natural" not in text
+    assert "aposta mínima és de 10" in text
+    assert "3:2" in text
+    assert "dos naturals empaten" in text
+    assert "retorn brut menys l'aposta" in text

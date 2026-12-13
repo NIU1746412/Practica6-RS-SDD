@@ -53,6 +53,8 @@
         <div>
             <button type="button" id="boto-regles" aria-expanded="false"
                     aria-controls="dialeg-regles">Regles</button>
+            <button type="button" id="boto-reiniciar"
+                    aria-controls="dialeg-reiniciar">Reiniciar sessió</button>
         </div>
 
         <div class="panells-sessio">
@@ -117,7 +119,25 @@
                     més punts.</p>
             </section>
 
+            <section>
+                <h3>Apostes i blackjack natural</h3>
+                <p>Les fitxes són virtuals. El saldo inicial és de 1.000 fitxes
+                    i l'aposta mínima és de 10. Només es cobra en repartir.</p>
+                <p>Un natural són dues cartes inicials: as i 10, J, Q o K.
+                    Un natural guanya qualsevol mà sense natural; dos naturals
+                    empaten. Amb algun natural la ronda es resol en repartir.</p>
+                <p>Victòria ordinària: retorn brut de 2 vegades l'aposta.
+                    Natural guanyador: pagament 3:2, retorn brut de 2,5 vegades.
+                    Empat: es retorna l'aposta. Derrota: retorn 0.
+                    El benefici net és el retorn brut menys l'aposta.</p>
+            </section>
             <button type="button" id="boto-tancar-regles">Tancar</button>
+        </dialog>
+        <dialog id="dialeg-reiniciar" aria-labelledby="titol-reiniciar">
+            <h2 id="titol-reiniciar">Reiniciar la sessió</h2>
+            <p>Reiniciar la sessio? Es perdran el saldo, les estadistiques i l'historial actuals.</p>
+            <button type="button" id="cancel-lar-reinici" autofocus>Cancel·lar</button>
+            <button type="button" id="confirmar-reinici">Reiniciar</button>
         </dialog>
     </main>
     <script type="module" src="{{ url_for('static', filename='joc.js') }}"></script>

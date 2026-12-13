@@ -138,7 +138,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenaris: GS-13, GS-17, GS-20. Dependència: 2.6.
   Verificació: pytest existent i comprovació manual amb historial llarg i dos viewports.
 
-- [ ] **2.6c - Confirmació de reinici i regles v2.** Connectar Reiniciar,
+- [x] **2.6c - Confirmació de reinici i regles v2.** Connectar Reiniciar,
   confirmar/cancel·lar, gestionar focus i bloqueig en ronda activa; actualitzar
   Regles amb naturals, retorn brut, benefici net i apostes.
   Requisits: RF-12, RF-22, RF-23, RNF-06.
@@ -494,3 +494,9 @@ Verificacio real: python -m pytest test -q -> 152 passed in 1.67s. git diff --ch
 RF-19/RF-20/RF-27 i GS-13/17/20. Panells accessibles d estadistiques i historial, imports formatats i llista completa mes recent primer. Playwright: tres rondes reals conservades en recarregar, tres entrades i comptadors coherents; vista controlada de 30 entrades per provar llista desplacable sense perdre files. Layout mobil390px sense overflow, consola sense errors; captures fora del repositori. No es calculen resultats ni percentatges al navegador.
 
 Verificacio real: python -m pytest test -q -> 152 passed in 1.85s. git diff --check sense errors.
+
+### Tasca 2.6c - continuacio amb Codex
+
+RF-12/22/23, GS-07/15/17. Dialeg de reinici amb cancel.lacio segura, Escape, Tab/ShiftTab i retorn del focus; nomes confirmar envia POST i la proposta torna a10. Regles v2: apostes, natural, retorn brut i benefici net. Playwright real: cancel.lar i Escape envien zero reinicis; confirmar n envia exactament un, saldo2000meitats i revisio+1. Regles inclou3:2 i consola sense errors. Prova del contingut de regles adaptada a v2.
+
+Verificacio real: python -m pytest test -q -> 152 passed in 1.91s. git diff --check sense errors.

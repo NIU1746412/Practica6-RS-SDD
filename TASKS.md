@@ -185,7 +185,7 @@ saldos, cartes ni les regles anteriors.
   Dependència: 3.1. Verificació: pytest del motor amb saldos controlats i
   comprovació que l'estat del jugador queda intacte.
 
-- [ ] **3.3 - Repartiment ampliat i ordre de torns.** Generalitzar el
+- [x] **3.3 - Repartiment ampliat i ordre de torns.** Generalitzar el
   repartiment a jugador, bots per seient i crupier en dues voltes, i resoldre
   els torns dels bots per ordre de seient en tancar el torn del jugador.
   Requisits: RF-31, RF-33. Escenaris: GS-22, GS-23. Dependència: 3.2.
@@ -524,3 +524,9 @@ Verificacio real: python -m pytest test -q -> 167 passed in 1.76s. git diff --ch
 RF-30/32/37, GS-25/29. Models Bot i seients persistents per sessio amb personalitats fixes, saldo2000meitats i comptadors propis. Retirada en iniciar sense aposta suficient; cap recarrega per desactivar/reactivar. Reinici restableix tambe bots amagats i conserva nombre habilitat. Proves de limits exactes10/50 i inferiors9.5/49.5, conservacio i independencia del jugador.
 
 Verificacio real: python -m pytest test -q -> 172 passed in 1.66s. git diff --check sense errors.
+
+### Tasca 3.3 - continuacio amb Codex
+
+RF-31/RF-33, GS-22/23. Repartiment en dues voltes: huma, bots participants per seient i crupier; retirats omesos. Bots cobren la seva aposta i executen guardes sobre la mateixa baralla en ordre; repetir torn no consumeix mes cartes. Prova del prefixGS22 amb8 cartes i dues mans bot que roben successivament fins16/19. Sense bots es conserva v2. La continuacio global per naturals i exces es completa a3.4.
+
+Verificacio real: python -m pytest test -q -> 174 passed in 1.82s. git diff --check sense errors.

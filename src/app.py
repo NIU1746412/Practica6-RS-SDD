@@ -66,7 +66,8 @@ def create_app(baralla_factory=None):
 
             sessio.saldo_meitats -= aposta_meitats
             sessio.ronda = Ronda(
-                app.extensions["baralla_factory"](), aposta_meitats
+                app.extensions["baralla_factory"](), aposta_meitats,
+                sessio.bots_habilitats(),
             )
             _liquidar_ronda(sessio)
             sessio.revisio += 1

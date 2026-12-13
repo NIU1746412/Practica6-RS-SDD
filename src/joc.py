@@ -137,6 +137,13 @@ class Bot:
         self.estat = "EN_JOC"
         return True
 
+    def jugar(self, baralla, visible):
+        if self.estat != "EN_JOC":
+            return
+        while ha_de_demanar(self.personalitat, self.cartes, visible):
+            self.cartes.append(baralla.extreure())
+        self.estat = "PASSAT" if calcular_punts(self.cartes) > 21 else "PLANTAT"
+
 
 class Estadistiques:
     def __init__(self):
@@ -195,7 +202,7 @@ class Estadistiques:
 
 
 class Ronda:
-    def __init__(self, baralla, aposta_meitats=0):
+    def __init__(self, baralla, aposta_meitats=0, bots=None):
         self.baralla = baralla
         self.estat = "TORN_JUGADOR"
         self.aposta_meitats = aposta_meitats
@@ -204,14 +211,29 @@ class Ronda:
         self.ocultes = 1
         self.resultat = None
         self.liquidada = False
+        self.bots = list(bots or [])
+        self.participants_bot = []
+        for bot in self.bots:
+            bot.preparar()
+            if bot.apostar():
+                self.participants_bot.append(bot)
         self._repartir()
+        for bot in self.participants_bot:
+            if es_natural(bot.cartes):
+                bot.estat = "PLANTAT"
         if es_natural(self.jugador) or es_natural(self.crupier):
             self.resoldre()
 
     def _repartir(self):
         for _ in range(2):
             self.jugador.append(self.baralla.extreure())
+            for bot in self.participants_bot:
+                bot.cartes.append(self.baralla.extreure())
             self.crupier.append(self.baralla.extreure())
+
+    def jugar_bots(self):
+        for bot in self.participants_bot:
+            bot.jugar(self.baralla, self.crupier[0])
 
     def punts_jugador(self):
         return calcular_punts(self.jugador)

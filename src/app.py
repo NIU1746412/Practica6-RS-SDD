@@ -107,6 +107,24 @@ def create_app(baralla_factory=None):
     def reiniciar_sessio():
         return executar_accio(_accio_reiniciar)
 
+    @app.post("/api/taula")
+    def configurar_taula():
+        dades = request.get_json(silent=True)
+        if not isinstance(dades, dict) or not _revisio_valida(dades.get("revisio")):
+            return jsonify(error="Peticio invalida"), 400
+        sessio = _obtenir_sessio(magatzem)
+        if sessio is None:
+            return jsonify(error="Accio no permesa"), 409
+        with sessio.bloqueig:
+            if dades["revisio"] != sessio.revisio or sessio.ronda is not None:
+                return jsonify(error="Accio no permesa"), 409
+            nombre = dades.get("bots")
+            if not _revisio_valida(nombre) or not 0 <= nombre <= 2:
+                return jsonify(error="Configuracio de bots invalida"), 400
+            sessio.configurar_bots(nombre)
+            sessio.revisio += 1
+            return jsonify(vista_publica(sessio))
+
     return app
 
 

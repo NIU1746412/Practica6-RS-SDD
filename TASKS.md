@@ -212,7 +212,7 @@ saldos, cartes ni les regles anteriors.
   Verificació: pytest dels pagaments i comptadors per seient, naturals i
   repetició de tancament, sense transferències ni registres duplicats.
 
-- [ ] **3.6 - Endpoint de configuració de taula.** Implementar
+- [x] **3.6 - Endpoint de configuració de taula.** Implementar
   POST /api/taula amb l'ordre de validació de la secció 8, rebuig 409 fora de
   PREPARADA i 400 amb `Configuracio de bots invalida`. Incrementar la revisió
   una sola vegada, també si el nombre no canvia, sense restablir dades.
@@ -542,3 +542,9 @@ Verificacio real: python -m pytest test -q -> 183 passed in 1.77s. git diff --ch
 RF-35/RNF-07, GS-24/25/28/30. Retorn brut compartit entre huma i bots; liquidacio global sota bloqueig i flag unic. Cada bot actualitza nomes saldo i comptadors propis, retirats no compten, Nova ronda buida mans conservant dades. Historial huma registra punts finals del crupier. Proves dels quatre pagamentsGS25 i cinc taulesGS28, natural huma/bot/crupier, empat i huma passat; repetir peticio no torna a liquidar.
 
 Verificacio real: python -m pytest test -q -> 192 passed in 1.98s. git diff --check sense errors.
+
+### Tasca 3.6 - continuacio amb Codex
+
+RF-28/29/30, GS-21/29/30 i RNF-03/07. POST /api/taula nomes en PREPARADA amb enter0..2, revisio i bloqueig. Errors400/409 en ordre, mateix nombre incrementa revisio sense recarregar bots. Proves de booleans/decimals/null/text/llista invalids, conservacio al ocultar/reactivar i dues peticions simultanies amb un unic exit. Configuracio prohibida a TORN_JUGADOR i RESOLTA.
+
+Verificacio real: python -m pytest test -q -> 202 passed in 2.05s. git diff --check sense errors.

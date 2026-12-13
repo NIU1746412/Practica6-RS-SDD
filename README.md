@@ -59,7 +59,8 @@ code .
 ```
 
 Amb Docker Desktop actiu, a VS Code: **Dev Containers: Reopen in Container**.
-La configuració procedeix del paquet docent `opcio2_joc.zip` i exposa el port 5000.
+La configuració procedeix del paquet docent `opcio2_joc.zip` i exposa el port 5000;
+actualment instal·la les dependències Python sense requerir OpenCode.
 No cal executar cap agent IA per jugar: n'hi ha prou amb Flask.
 
 Per continuar desenvolupant amb Codex:
@@ -68,12 +69,22 @@ Per continuar desenvolupant amb Codex:
 Llegeix AGENTS.md, SPECIFICATIONS.md i TASKS.md. Executa únicament la
 primera tasca pendent amb dependencies completades. Escriu primer les proves aplicables,
 implementa el mínim necessari i executa-les. Actualitza TASKS.md amb les
-comprovacions reals. Mostra els canvis i atura't abans de la tasca següent.
+comprovacions reals i registra un commit descriptiu sense prefix per tasca.
 ```
 
-L'ordre d'arrencada previst és `python -m flask --app src.app run --host 0.0.0.0 --port 5000`.
+L'ordre d'arrencada és `python -m flask --app src.app run --host 0.0.0.0 --port 5000`.
 L'aplicació ja es pot executar amb aquesta comanda.
-L'URL serà [http://localhost:5000](http://localhost:5000).
+L'URL és [http://localhost:5000](http://localhost:5000).
+
+## Verificació i defensa
+
+`python -m pytest test -q` executa les proves de motor i HTTP. Les proves de
+navegador amb Chrome/Playwright extern consten a TASKS.md per a 1280×720 i
+390×844; no requereixen instal·lar Playwright al projecte.
+
+[DEFENSA.md](DEFENSA.md) inclou el guió de deu minuts i les preguntes de traçabilitat.
+L'estat es conserva en memòria: recarregar conserva la sessió, però reiniciar
+el servidor la perd. No es necessiten comptes, base de dades ni claus d'API.
 
 ## Lliurament
 

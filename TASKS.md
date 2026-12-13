@@ -254,7 +254,7 @@ saldos, cartes ni les regles anteriors.
 
 ## Preparació de lliurament
 
-- [ ] **F.1 - Instruccions i defensa.** Validar `instruccions.txt` en un
+- [x] **F.1 - Instruccions i defensa.** Validar `instruccions.txt` en un
   entorn net del contenidor, comprovar `repositori.txt`, documents finals i
   enllaços; preparar demo de 10 minuts seguint GUIA_EQUIP.md. Crear ZIP sense
   secrets, .git ni dependències instal·lades. No afegir-lo al repositori.
@@ -572,3 +572,9 @@ Verificacio real: python -m pytest test -q -> 204 passed in 2.19s. git diff --ch
 Validacio v3 RF-01a38/RNF-01a07 i GS-01a30. Afegides les14 files completesGS23 amb punts/robatoris, doble tancament simultani amb2bots i pagaments unics, aposta humana invalida sense cobrar bots, reinici de seient amagat i regressio amb tots retirats. Models4.5/4.6 contrastats: guardes, ordre, naturals i liquidacio unica. Playwright real amb1 i2bots, aposta11, rondes i P: huma2jugades, bots2/1jugades; reinici conserva2seients i posa comptadors0; 1280x720/390x844 sense overflow ni errors. Captures finals fora del repositori.
 
 Verificacio real: python -m pytest test -q -> 222 passed in 3.43s. git diff --check sense errors.
+
+### Tasca F.1 - continuacio amb Codex
+
+Instruccions i repositori verificats. Entorn virtual Python3.11 nou dins Docker: instal.lacio de requirements, 222 proves passades en2.36s i arrencada real Flask amb HTTP200, taula2bots, aposta11, ronda completa i reinici. Fixades versions verificades Flask3.1.3, pytest9.2.0 i pytest-flask1.3.0. Contenidor actualitzat per instal.lar nomes Python, sense OpenCode. Guia de defensa de10minuts i autoria real actualitzades. Verificats enllacoslocals, JSON, 6blocsMermaid, 38RF/7RNF/30grupsGS. Manifest ZIP de47fitxers i CRC correctes; paquet final regenerat des del commit amb git archive per excloure .git, caches i entorn virtual. Captures/QA de Chrome consten a les tasques anteriors.
+
+Verificacio real: python -m pytest test -q -> 222 passed in 2.30s. git diff --check sense errors.

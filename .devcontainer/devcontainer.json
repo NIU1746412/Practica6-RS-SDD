@@ -5,11 +5,10 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "sst-dev.opencode",
         "ms-python.python",
         "vscjava.vscode-mermaid-preview"
       ]
     }
   },
-  "postCreateCommand": "curl -fsSL https://opencode.ai/install | bash && if [ -f requirements.txt ]; then pip install --user -r requirements.txt; fi"
+  "postCreateCommand": "python -m pip install --user -r requirements.txt"
 }

@@ -1,3 +1,4 @@
-Flask>=3.0.0
-pytest>=8.0.0
-pytest-flask>=1.3.0
+# Versions verificades en un entorn Python 3.11 net dins del contenidor.
+Flask==3.1.3
+pytest==9.2.0
+pytest-flask==1.3.0

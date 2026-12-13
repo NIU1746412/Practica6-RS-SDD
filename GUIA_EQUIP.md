@@ -18,9 +18,10 @@ el equipo ha solicitado continuar con Codex. TASKS.md y Git registran la
 continuación real. No se afirma que OpenCode haya realizado ese trabajo ni
 que el profesor haya validado expresamente el cambio de herramienta.
 
-La configuración del contenedor se ha tomado del ZIP docente de opción 2,
-añadiendo el reenvío del puerto 5000. Instala OpenCode y las dependencias al
-crear el contenedor. No se ha comprobado todavía su construcción en este equipo.
+La configuración procede del ZIP docente de opción 2, con puerto 5000.
+Actualmente instala las dependencias Python; se ha retirado la instalación
+automática de OpenCode al continuar con Codex. Las evidencias de instalación
+y ejecución están registradas en F.1 de TASKS.md.
 
 ## Primer día
 
@@ -58,7 +59,7 @@ para la primera tarea, adaptando archivos a los que realmente se hayan creado:
 
 ```bash
 git add src test TASKS.md
-git commit -m "feat: tasca 1.1 - esquelet Flask i estat inicial"
+git commit -m "Tasca 1.1 - esquelet Flask i estat inicial"
 git push
 ```
 
@@ -123,5 +124,5 @@ Todos deben saber localizar qué determina cada comportamiento:
 | ¿Qué hace que cada bot pida o se plante? | Sección 2.2, RF-33, modelo 4.5 y GS-23 |
 | ¿Qué ocurre si el humano recibe natural con bots en la mesa? | RF-33/RF-34 y GS-28: ejecución automática sin esperar otro clic |
 
-Antes de entregar, completar F.1. No considerar este repositorio inicial una
-entrega terminada: faltan implementación, pruebas ejecutadas y validación visual.
+Los tres incrementos están implementados. Antes de entregar, revisar la
+entrada F.1 de TASKS.md, ejecutar las instrucciones y ensayar DEFENSA.md.

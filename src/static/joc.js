@@ -47,6 +47,7 @@ let estat_actual = null;
 let ocupat = false;
 
 function iniciar() {
+  document.addEventListener("keydown", gestionar_dreceres);
   boto_repartir.addEventListener("click", () =>
     executar_mutacio((revisio) => iniciar_ronda(revisio, llegir_aposta())));
   aposta.addEventListener("input", actualitzar_controls);
@@ -91,6 +92,22 @@ function iniciar() {
     boto_reiniciar.focus();
   });
   carregar_inicial();
+}
+
+function gestionar_dreceres(event) {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || ocupat ||
+      estat_actual?.estat !== "TORN_JUGADOR" || document.querySelector("dialog[open]")) {
+    return;
+  }
+  if (event.target instanceof Element &&
+      event.target.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) {
+    return;
+  }
+  const boto = { d: boto_demanar, p: boto_plantar }[event.key.toLowerCase()];
+  if (boto && !boto.disabled) {
+    event.preventDefault();
+    boto.click();
+  }
 }
 
 function obrir_regles() {

@@ -145,7 +145,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenaris: GS-07 (regles), GS-15, GS-17. Dependència: 2.6b.
   Verificació: pytest existent i comprovació manual de confirmar, cancel·lar i focus.
 
-- [ ] **2.7 - Atalls D/P.** Connectar teclat als mateixos gestors que els
+- [x] **2.7 - Atalls D/P.** Connectar teclat als mateixos gestors que els
   botons; ignorar repetides, focus editable, diàlegs, fora de torn i espera HTTP.
   Mostrar els atalls a controls/regles.
   Requisit: RF-24. Escenari: GS-16. Dependència: 2.6c.
@@ -500,3 +500,9 @@ Verificacio real: python -m pytest test -q -> 152 passed in 1.85s. git diff --ch
 RF-12/22/23, GS-07/15/17. Dialeg de reinici amb cancel.lacio segura, Escape, Tab/ShiftTab i retorn del focus; nomes confirmar envia POST i la proposta torna a10. Regles v2: apostes, natural, retorn brut i benefici net. Playwright real: cancel.lar i Escape envien zero reinicis; confirmar n envia exactament un, saldo2000meitats i revisio+1. Regles inclou3:2 i consola sense errors. Prova del contingut de regles adaptada a v2.
 
 Verificacio real: python -m pytest test -q -> 152 passed in 1.91s. git diff --check sense errors.
+
+### Tasca 2.7 - continuacio amb Codex
+
+RF-24, GS-16. D/P reutilitzen clics dels mateixos controls, admeten majuscules i ignoren repeticio, modificadors, peticio en curs, diàlegs i camps editables. Labels i regles mostren els atalls. Playwright real: P resol una vegada; p amb regles obertes i repeat no muten; D en textarea de prova no muta i D majuscula al joc demana exactament una carta/revisio. Sense errors de consola.
+
+Verificacio real: python -m pytest test -q -> 152 passed in 1.78s. git diff --check sense errors.

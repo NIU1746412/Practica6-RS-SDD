@@ -176,7 +176,7 @@ saldos, cartes ni les regles anteriors.
   Verificació: pytest unitari de la primera decisió de cada fila de GS-23 i
   els límits 15, 17, 18, 19 i 21; el bucle complet es verifica a 3.3.
 
-- [ ] **3.2 - Seients, saldos i retirada.** Ampliar l'estat de sessió amb la
+- [x] **3.2 - Seients, saldos i retirada.** Ampliar l'estat de sessió amb la
   seients, personalitat, saldo propi en mitges fitxes, comptadors i estat
   ESPERANT/RETIRAT. Preservar dades en desactivar/reactivar; comprovar retirada
   a l'inici de ronda, sense cobrar ni comptar al retirat. Implementar reinici
@@ -518,3 +518,9 @@ Verificacio real: python -m pytest test -q -> 152 passed in 1.79s. git diff --ch
 RF-30/RF-33 i GS-23. Funcio pura ha_de_demanar amb ma propia i una unica carta visible; sense sessio, Flask, carta oculta ni baralla. PRUDENT aposta10 i AGRESSIU50 definides al motor. Proves de tots els llindars GS-23, mans suaus/dures, visible6/7/as i bloqueig amb21 o exces.
 
 Verificacio real: python -m pytest test -q -> 167 passed in 1.76s. git diff --check sense errors.
+
+### Tasca 3.2 - continuacio amb Codex
+
+RF-30/32/37, GS-25/29. Models Bot i seients persistents per sessio amb personalitats fixes, saldo2000meitats i comptadors propis. Retirada en iniciar sense aposta suficient; cap recarrega per desactivar/reactivar. Reinici restableix tambe bots amagats i conserva nombre habilitat. Proves de limits exactes10/50 i inferiors9.5/49.5, conservacio i independencia del jugador.
+
+Verificacio real: python -m pytest test -q -> 172 passed in 1.66s. git diff --check sense errors.

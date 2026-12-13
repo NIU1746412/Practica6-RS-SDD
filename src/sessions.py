@@ -1,7 +1,7 @@
 import secrets
 import threading
 
-from src.joc import Estadistiques
+from src.joc import Bot, Estadistiques
 
 
 class Sessio:
@@ -11,8 +11,19 @@ class Sessio:
         self.saldo_meitats = 2000
         self.estadistiques = Estadistiques()
         self.historial = []
+        self.nombre_bots = 0
+        self.bots = {}
         self.bloqueig = threading.RLock()
         self.ronda = None
+
+    def configurar_bots(self, nombre):
+        for seient in range(1, nombre + 1):
+            if seient not in self.bots:
+                self.bots[seient] = Bot(seient)
+        self.nombre_bots = nombre
+
+    def bots_habilitats(self):
+        return [self.bots[n] for n in range(1, self.nombre_bots + 1)]
 
 
 class MagatzemSessions:

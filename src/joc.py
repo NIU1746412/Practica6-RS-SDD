@@ -103,6 +103,41 @@ def ha_de_demanar(personalitat, cartes, visible):
     return punts < (17 if 2 <= valor_visible <= 6 else 19)
 
 
+class Bot:
+    def __init__(self, seient):
+        if seient not in (1, 2):
+            raise ValueError("Seient desconegut")
+        self.seient = seient
+        self.nom = f"Bot {seient}"
+        self.personalitat = ("PRUDENT", "AGRESSIU")[seient - 1]
+        self.aposta_fixa_meitats = APOSTES_BOT[self.personalitat] * 2
+        self.reiniciar()
+
+    def reiniciar(self):
+        self.saldo_meitats = 2000
+        self.comptadors = dict(jugades=0, victories=0, derrotes=0, empats=0)
+        self.retirat = False
+        self.preparar()
+
+    def preparar(self):
+        self.cartes = []
+        self.aposta_meitats = 0
+        self.resultat = None
+        self.estat = "RETIRAT" if self.retirat else "ESPERANT"
+
+    def apostar(self):
+        if self.estat != "ESPERANT":
+            return False
+        if self.saldo_meitats < self.aposta_fixa_meitats:
+            self.retirat = True
+            self.estat = "RETIRAT"
+            return False
+        self.aposta_meitats = self.aposta_fixa_meitats
+        self.saldo_meitats -= self.aposta_meitats
+        self.estat = "EN_JOC"
+        return True
+
+
 class Estadistiques:
     def __init__(self):
         self.jugades = 0

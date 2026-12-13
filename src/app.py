@@ -168,6 +168,8 @@ def _accio_reiniciar(sessio):
     sessio.saldo_meitats = 2000
     sessio.estadistiques = Estadistiques()
     sessio.historial = []
+    for bot in sessio.bots.values():
+        bot.reiniciar()
     return True
 
 

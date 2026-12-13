@@ -162,23 +162,26 @@ vàlida i conservar al Git l'especificació de la primera versió.
 
 Abans de començar, revisar en equip la secció 2.2, els models 4.5 i 4.6 i la
 secció 11 de SPECIFICATIONS.md, i registrar al Git qualsevol canvi acordat.
-Amb 0 bots actius el comportament ha de continuar sent el de v2.0: cap tasca
-d'aquest increment pot alterar el resultat dels escenaris GS-01 a GS-20 ni
-els valors de les proves existents.
+Amb 0 bots actius el comportament ha de continuar sent el de v2.0, amb les
+adaptacions de versió de la secció 10. El JSON afegeix `bots: []`: les proves
+de resposta completa s'han d'adaptar a aquest camp, sense canviar resultats,
+saldos, cartes ni les regles anteriors.
 
 - [ ] **3.1 - Personalitats i guardes al motor.** Afegir a `src/joc.py` les
   personalitats PRUDENT i AGRESSIU amb aposta fixa i decisió demanar/plantar-se
-  a partir dels punts, la suavitat de la mà i la carta visible del crupier.
+  a partir dels punts, la suavitat de la mà i la carta visible del crupier;
+  no rebre carta oculta, ordre de baralla ni dades dels altres jugadors.
   Funció pura, sense Flask ni sessió. Requisits: RF-30, RF-33.
   Escenari: GS-23. Dependència: 2.8.
-  Verificació: pytest unitari amb totes les files de GS-23 i els límits 15, 17,
-  18, 19 i 21.
+  Verificació: pytest unitari de la primera decisió de cada fila de GS-23 i
+  els límits 15, 17, 18, 19 i 21; el bucle complet es verifica a 3.3.
 
 - [ ] **3.2 - Seients, saldos i retirada.** Ampliar l'estat de sessió amb la
-  llista de seients, personalitat, saldo propi en mitges fitxes, comptadors i
-  estat ESPERANT/RETIRAT. Aplicar la retirada quan el saldo és inferior a
-  l'aposta fixa. No tocar saldo, estadístiques ni historial del jugador.
-  Requisits: RF-30, RF-32, RF-35 (comptadors). Escenari: GS-25.
+  seients, personalitat, saldo propi en mitges fitxes, comptadors i estat
+  ESPERANT/RETIRAT. Preservar dades en desactivar/reactivar; comprovar retirada
+  a l'inici de ronda, sense cobrar ni comptar al retirat. Implementar reinici
+  també dels bots amagats i conservar nombre configurat.
+  Requisits: RF-30, RF-32, RF-37. Escenaris: GS-25, GS-29.
   Dependència: 3.1. Verificació: pytest del motor amb saldos controlats i
   comprovació que l'estat del jugador queda intacte.
 
@@ -186,35 +189,46 @@ els valors de les proves existents.
   repartiment a jugador, bots per seient i crupier en dues voltes, i resoldre
   els torns dels bots per ordre de seient en tancar el torn del jugador.
   Requisits: RF-31, RF-33. Escenaris: GS-22, GS-23. Dependència: 3.2.
-  Verificació: pytest amb baralla controlada de 8 cartes i comprovació que amb
-  0 bots l'ordre i els resultats de GS-02 no canvien.
+  Verificació: pytest de l'ordre inicial amb baralla completa prefixada per
+  les 8 cartes de GS-22, bucles de GS-23 i consum successiu amb dos bots que
+  demanen. Amb 0 bots l'ordre i els resultats de GS-02 no canvien.
 
 - [ ] **3.4 - Condició del torn del crupier.** Substituir la condició actual
-  per la regla general: el crupier juga si queda alguna mà activa sense
-  passar-se. Mantenir el comportament de v2 amb 0 bots i la prioritat de
-  naturals de RF-17. Requisits: RF-34, RF-17. Escenaris: GS-24, GS-27.
+  per la regla general: només juga si queda una mà sense natural ni excés
+  pendent de comparació. Si l'humà té natural, iniciar executa bots i possible
+  crupier automàticament; si el crupier té natural, no hi ha torns addicionals.
+  Requisits: RF-33, RF-34, RF-17 ampliat. Escenaris: GS-24, GS-27, GS-28.
   Dependència: 3.3. Verificació: pytest de les quatre combinacions de jugador
-  passat o plantat amb bot passat o plantat, més regressió de GS-04 i GS-06.
+  passat o plantat amb bot passat o plantat, totes les branques de naturals
+  i regressió de GS-04 i GS-06 amb 0 bots.
 
 - [ ] **3.5 - Liquidació i comptadors dels bots.** Liquidar cada seient una
   sola vegada amb el retorn brut de la secció 2, naturals inclosos, i
-  actualitzar només els seus comptadors. Requisits: RF-35, RF-37 (reinici).
-  Escenari: GS-25. Dependència: 3.4. Verificació: pytest de les quatre files
-  de GS-25, repetició de peticions de tancament i reinici amb bots.
+  actualitzar els seus comptadors. Liquidar tota la taula atòmicament, amb
+  imports independents; registrar a l'historial humà els punts finals del
+  crupier encara que l'humà s'hagi passat abans dels bots.
+  Requisits: RF-35, RF-18, RF-20 ampliat, RNF-07.
+  Escenaris: GS-24, GS-25, GS-28, GS-30. Dependència: 3.4.
+  Verificació: pytest dels pagaments i comptadors per seient, naturals i
+  repetició de tancament, sense transferències ni registres duplicats.
 
 - [ ] **3.6 - Endpoint de configuració de taula.** Implementar
   POST /api/taula amb l'ordre de validació de la secció 8, rebuig 409 fora de
   PREPARADA i 400 amb `Configuracio de bots invalida`. Incrementar la revisió
-  una sola vegada. Requisits: RF-28, RF-29, RNF-07. Escenari: GS-21.
+  una sola vegada, també si el nombre no canvia, sense restablir dades.
+  Requisits: RF-28, RF-29, RF-30, RNF-03, RNF-07.
+  Escenaris: GS-21, GS-29, GS-30.
   Dependència: 3.5. Verificació: pytest HTTP de totes les files invàlides i de
   la doble petició amb la mateixa revisió.
 
 - [ ] **3.7 - Vista pública ampliada.** Afegir la llista `bots` ordenada per
   seient amb els camps de la secció 11.2, buida amb 0 bots, sense enviar mai
   cartes del crupier ocultes ni la baralla pendent.
-  Requisits: RF-36 (dades), RNF-02, RNF-03. Escenaris: GS-22, GS-27.
+  Requisits: RF-36 (dades), RNF-02, RNF-03.
+  Escenaris: GS-22, GS-25, GS-27, GS-28, GS-29, GS-30.
   Dependència: 3.6. Verificació: pytest del JSON amb 0, 1 i 2 bots i inspecció
-  que la resposta amb 0 bots és equivalent a la de v2.
+  que amb 0 bots els camps anteriors són equivalents a v2 i només s'afegeix
+  la llista buida; verificar cartes/resultats buits dels retirats.
 
 - [ ] **3.8 - Dibuix dels seients al Canvas.** Ampliar `src/static/render.js`
   per dibuixar cada seient amb nom, personalitat, cartes, punts, aposta fixa,
@@ -228,14 +242,14 @@ els valors de les proves existents.
   durant una espera HTTP, incloure els seients al resum textual amb aria-live
   i actualitzar el panell Regles amb personalitats, ordre de torns i
   independència de saldos. Requisits: RF-12, RF-28, RF-38, RNF-06.
-  Escenaris: GS-21, GS-26. Dependència: 3.8. Verificació: pytest existent i
+  Escenaris: GS-21, GS-26, GS-29. Dependència: 3.8. Verificació: pytest existent i
   comprovació manual de focus, teclat i textos sense revelar la carta oculta.
 
 - [ ] **3.9 - Validació de v3.0.** Executar `python -m pytest test -q`, jugar
   sessions amb 0, 1 i 2 bots incloent naturals, bot retirat, jugador passat amb
   bot viu i reinici. Verificar els models 4.5 i 4.6 respecte del motor i
   registrar els resultats reals. Requisits: RF-01 a RF-38 i RNF-01 a RNF-07
-  aplicables. Escenaris: GS-01 a GS-27, amb GS-27 com a regressió obligatòria.
+  aplicables. Escenaris: GS-01 a GS-30, amb GS-27 com a regressió obligatòria.
   Dependència: 3.8b. Verificació: suite completa i checklist manual registrada.
 
 ## Preparació de lliurament
@@ -244,7 +258,7 @@ els valors de les proves existents.
   entorn net del contenidor, comprovar `repositori.txt`, documents finals i
   enllaços; preparar demo de 10 minuts seguint GUIA_EQUIP.md. Crear ZIP sense
   secrets, .git ni dependències instal·lades. No afegir-lo al repositori.
-  Dependència: 2.8. Verificació: instal·lació, pytest, arrencada i inspecció del ZIP.
+  Dependència: 3.9. Verificació: instal·lació, pytest, arrencada i inspecció del ZIP.
 
 ## Evidències d'execució
 

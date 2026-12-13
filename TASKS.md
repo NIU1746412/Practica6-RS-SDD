@@ -193,7 +193,7 @@ saldos, cartes ni les regles anteriors.
   les 8 cartes de GS-22, bucles de GS-23 i consum successiu amb dos bots que
   demanen. Amb 0 bots l'ordre i els resultats de GS-02 no canvien.
 
-- [ ] **3.4 - Condició del torn del crupier.** Substituir la condició actual
+- [x] **3.4 - Condició del torn del crupier.** Substituir la condició actual
   per la regla general: només juga si queda una mà sense natural ni excés
   pendent de comparació. Si l'humà té natural, iniciar executa bots i possible
   crupier automàticament; si el crupier té natural, no hi ha torns addicionals.
@@ -530,3 +530,9 @@ Verificacio real: python -m pytest test -q -> 172 passed in 1.66s. git diff --ch
 RF-31/RF-33, GS-22/23. Repartiment en dues voltes: huma, bots participants per seient i crupier; retirats omesos. Bots cobren la seva aposta i executen guardes sobre la mateixa baralla en ordre; repetir torn no consumeix mes cartes. Prova del prefixGS22 amb8 cartes i dues mans bot que roben successivament fins16/19. Sense bots es conserva v2. La continuacio global per naturals i exces es completa a3.4.
 
 Verificacio real: python -m pytest test -q -> 174 passed in 1.82s. git diff --check sense errors.
+
+### Tasca 3.4 - continuacio amb Codex
+
+RF-33/34 i RF-17 ampliat; GS-24/27/28. Crupier juga nomes si queda ma sense natural ni exces pendent de comparacio. Natural huma executa bots dins inici, natural del crupier talla torns, tots naturals eviten robatoris i natural exclusiu del bot espera el torn huma. Comparador pur compartit. Proves de les quatre combinacions d exces, prefixGS24 i tots els casos naturalsGS28; regressions v2 sense bots preservades.
+
+Verificacio real: python -m pytest test -q -> 183 passed in 1.77s. git diff --check sense errors.

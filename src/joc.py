@@ -103,6 +103,24 @@ def ha_de_demanar(personalitat, cartes, visible):
     return punts < (17 if 2 <= valor_visible <= 6 else 19)
 
 
+def comparar_mans(jugador, crupier):
+    natural_jugador, natural_crupier = es_natural(jugador), es_natural(crupier)
+    if natural_jugador or natural_crupier:
+        tipus = "empat" if natural_jugador and natural_crupier else (
+            "victoria" if natural_jugador else "derrota"
+        )
+        return {"tipus": tipus, "motiu": "natural"}
+    punts_jugador, punts_crupier = calcular_punts(jugador), calcular_punts(crupier)
+    if punts_jugador > 21:
+        return {"tipus": "derrota", "motiu": "exces"}
+    if punts_crupier > 21:
+        return {"tipus": "victoria", "motiu": "exces"}
+    tipus = "empat" if punts_jugador == punts_crupier else (
+        "victoria" if punts_jugador > punts_crupier else "derrota"
+    )
+    return {"tipus": tipus, "motiu": "comparacio"}
+
+
 class Bot:
     def __init__(self, seient):
         if seient not in (1, 2):
@@ -264,29 +282,12 @@ class Ronda:
             return
 
         self.ocultes = 0
-        natural_jugador = es_natural(self.jugador)
-        natural_crupier = es_natural(self.crupier)
-        if natural_jugador and natural_crupier:
-            self.resultat = {"tipus": "empat", "motiu": "natural"}
-        elif natural_jugador:
-            self.resultat = {"tipus": "victoria", "motiu": "natural"}
-        elif natural_crupier:
-            self.resultat = {"tipus": "derrota", "motiu": "natural"}
-        elif self.punts_jugador() > 21:
-            self.resultat = {"tipus": "derrota", "motiu": "exces"}
-        else:
-            self._jugar_crupier()
-            punts_jugador = self.punts_jugador()
-            punts_crupier = self.punts_crupier()
-            if punts_crupier > 21:
-                self.resultat = {"tipus": "victoria", "motiu": "exces"}
-            elif punts_jugador > punts_crupier:
-                self.resultat = {"tipus": "victoria", "motiu": "comparacio"}
-            elif punts_jugador == punts_crupier:
-                self.resultat = {"tipus": "empat", "motiu": "comparacio"}
-            else:
-                self.resultat = {"tipus": "derrota", "motiu": "comparacio"}
-
+        if not es_natural(self.crupier):
+            self.jugar_bots()
+            mans = [self.jugador] + [b.cartes for b in self.participants_bot]
+            if any(not es_natural(ma) and calcular_punts(ma) <= 21 for ma in mans):
+                self._jugar_crupier()
+        self.resultat = comparar_mans(self.jugador, self.crupier)
         self.estat = "RESOLTA"
 
     def retorn_brut_meitats(self):

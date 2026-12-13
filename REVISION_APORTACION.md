@@ -6,6 +6,11 @@ Se han contrastado con el enunciado 6, la propuesta aprobada, el precedente
 de la práctica 5 y la base del repositorio. El contenido se ha evaluado por
 su coherencia, no por la herramienta que lo generó.
 
+Nota de evolución: este informe conserva las decisiones de la primera revisión.
+Posteriormente el equipo pidió expresamente añadir bots en una tercera iteración.
+Esa decisión sustituye la planificación de dos iteraciones que se describe aquí;
+el plan vigente está en SPECIFICATIONS.md/TASKS.md y su revisión en REVISION_NPC.md.
+
 **Decisión: integrar mejoras seleccionadas y mantener una única especificación
 en la raíz. No sustituir los tres archivos por las copias recibidas.**
 

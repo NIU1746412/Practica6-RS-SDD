@@ -5,16 +5,18 @@
 Blackjack és un joc web per a un jugador contra un crupier automàtic.
 Flask és l'autoritat de les regles i de l'estat; Canvas representa la taula.
 L'objectiu del jugador és superar el crupier sense passar de 21.
-Les fitxes són virtuals. No hi ha registre, diners reals, multijugador,
+Les fitxes són virtuals. No hi ha registre, diners reals, multijugador humà,
 divisió de parelles, doble aposta ni assegurança.
 
 | Versió | Funcionalitats incorporades |
 |---|---|
 | v1.0 | Ronda bàsica, baralla, puntuació, carta oculta, demanar, plantar-se, crupier, resultat, regles, Canvas |
 | v2.0 | Aposta, saldo, natural 3:2, estadístiques, historial, reinici confirmat, atalls D/P |
+| v3.0 | Taula amb jugadors bot: seients configurables, personalitats PRUDENT i AGRESSIU, saldos independents, torn automàtic abans del crupier |
 
-Els identificadors de requisits i escenaris són estables. v2.0 amplia v1.0;
-no s'implementen funcionalitats de v2.0 durant l'increment 1. Cada commit de
+Els identificadors de requisits i escenaris són estables. v2.0 amplia v1.0
+i v3.0 incorpora bots després de validar v2.0. No s'anticipen funcionalitats
+d'increments posteriors. Cada commit de
 tasca i les evidències a TASKS.md registren l'evolució real.
 
 ## 2. Decisions de detall
@@ -76,6 +78,78 @@ tasca i les evidències a TASKS.md registren l'evolució real.
 | Benefici net de ronda | Retorn brut menys aposta activa. |
 | Balanç de sessió | Saldo actual menys 1000; durant una ronda inclou l'aposta ja descomptada. |
 | Revisió | Número creixent d'estat que invalida peticions antigues. |
+| Bot | Jugador controlat pel servidor que ocupa un seient de la taula i juga amb saldo propi. |
+| Seient | Posició fixa d'un bot; determina l'ordre de repartiment, de torn i la seva personalitat. |
+| Personalitat | Conjunt de guardes deterministes que decideixen si un bot demana carta o es planta. |
+| Aposta fixa | Import que un bot aposta cada ronda, determinat per la seva personalitat. |
+| Seient habilitat | Seient inclòs pel nombre de bots configurat, encara que pugui estar retirat per saldo. |
+| Participant de ronda | Jugador o bot habilitat que ha pogut apostar i ha rebut cartes. |
+| Mà pendent de comparació | Mà participant sense natural ni excés que necessita el total final del crupier. |
+
+### 2.2 Decisions de la taula amb jugadors bot (v3.0)
+
+- La taula admet 0, 1 o 2 bots. El nombre s'escull mentre la taula està
+  `PREPARADA` i es conserva fins que es torni a canviar. El valor inicial
+  d'una sessió és 0 bots: amb 0 bots el comportament és el de v2.0.
+- Canviar el nombre de bots només habilita o amaga seients. La primera
+  activació crea el saldo 1000 i els comptadors a zero; desactivar i reactivar
+  conserva saldo, comptadors i retirada. Repetir el mateix nombre tampoc els
+  restableix. Només el reinici confirmat restableix tots els bots ja creats,
+  inclosos els amagats, conservant el nombre configurat.
+- Els seients són fixos i no es poden reordenar: seient 1 és el bot `PRUDENT`
+  i seient 2 és el bot `AGRESSIU`. Activar 1 bot activa el seient 1.
+- Ordre de repartiment amb bots: jugador, bots participants per ordre de
+  seient i crupier, en dues voltes; s'ometen retirats i seients desactivats.
+  Amb 0 bots l'ordre és exactament el de la secció 2.
+- Ordre de torns: primer el jugador, després cada bot per ordre de seient i
+  finalment el crupier. El servidor resol els torns dels bots dins de la
+  mateixa petició que tanca el torn del jugador; el navegador no hi intervé.
+- Personalitat `PRUDENT`: aposta fixa de 10 fitxes. Amb mà suau demana mentre
+  el total no superi 17; amb mà dura demana mentre el total sigui inferior a 15.
+- Personalitat `AGRESSIU`: aposta fixa de 50 fitxes. Amb mà suau demana mentre
+  el total no superi 18; amb mà dura demana mentre el total sigui inferior a 17
+  si la carta visible del crupier val de 2 a 6, i inferior a 19 si val 7 o més
+  o és un as. Cap bot demana carta amb 21 punts o més.
+- Cada bot té un saldo propi de 1000 fitxes, independent del jugador. Els seus
+  imports i comptadors es liquiden separadament dels del jugador; l'historial
+  de la secció 2 continua registrant només la mà humana. Compartir la baralla
+  pot canviar les cartes i els resultats respecte d'una ronda sense bots;
+  això no és una transferència de fitxes entre participants.
+- Si en iniciar una ronda el saldo d'un bot és inferior a la seva aposta fixa,
+  el bot queda `RETIRAT`: conserva el seient, no aposta ni rep cartes, i es
+  mostra com a retirat fins que es reiniciï la sessió. No incrementa comptadors
+  per rondes que no juga. Un saldo exactament igual a l'aposta fixa sí permet jugar.
+  Si el saldo baixa del mínim en liquidar, conserva `RESOLT` i el resultat
+  fins a Nova ronda; es comprova la retirada en intentar iniciar la següent.
+- Els bots es liquiden amb el mateix retorn brut que el jugador, naturals inclosos.
+- Si no té natural, el crupier executa el seu torn només si, acabats els torns
+  dels participants, queda una mà pendent de comparació. Les mans amb natural
+  o que s'han passat no necessiten que el crupier demani. Si no en queda cap,
+  revela les dues cartes i es resol sense robar. Amb 0 bots reprodueix v2.0.
+- Naturals amb bots: si el crupier té natural, es revelen totes les mans i la
+  ronda es resol immediatament, com a v2.0. Si el crupier no té natural, cada
+  mà natural queda plantada i cobra 2,5 × la seva aposta en resoldre, però la
+  ronda continua per als participants sense natural. Si el jugador té natural,
+  no se li exigeix cap acció: el servidor executa bots i possible torn del
+  crupier dins del mateix POST /api/ronda i retorna `RESOLTA`. Si el jugador
+  no té natural, continua `TORN_JUGADOR`, encara que algun bot sí que en tingui.
+  Si tots tenen natural, es resol en repartir sense cap robatori addicional.
+- Tots els retorns, comptadors i entrades d'historial s'apliquen atòmicament
+  en tancar la ronda global. Amb bots, passar-se no liquida la mà humana abans
+  de conèixer els punts finals del crupier: la mateixa petició resol la taula
+  i RF-20 registra aquests punts finals, encara que el jugador ja hagi perdut.
+- Les cartes dels bots són públiques des del repartiment. La segona carta del
+  crupier continua sent l'única informació amagada al navegador.
+- Els comptadors d'un bot es limiten a jugades, victòries, derrotes i empats.
+  `jugades = victories + derrotes + empats`; un natural guanyador compta com
+  victòria i dos naturals com empat. No es manté historial separat dels bots.
+- La baralla de 52 cartes és compartida per tota la taula: amb 2 bots el
+  repartiment inicial consumeix 8 cartes si tots dos poden apostar.
+  En general consumeix `2 × (2 + nombre de bots participants)` cartes.
+- Els bots no juguen rondes per si sols: es necessita una aposta humana
+  vàlida. RF-21 continua bloquejant repartir si el jugador no té saldo.
+  Les decisions són deterministes i només usen la mà pròpia i la carta visible
+  del crupier; no consulten la carta oculta ni l'ordre de la baralla.
 
 ## 3. Històries d'usuari
 
@@ -90,8 +164,15 @@ tasca i les evidències a TASKS.md registren l'evolució real.
 | US-07 | 2 | Com a jugador, vull consultar estadístiques i historial per revisar els meus resultats. |
 | US-08 | 2 | Com a jugador, vull reiniciar amb confirmació per començar una sessió nova sense esborrar-la accidentalment. |
 | US-09 | 2 | Com a jugador, vull utilitzar el teclat per demanar carta o plantar-me ràpidament. |
+| US-10 | 3 | Com a jugador, vull seure en una taula amb jugadors automàtics per tenir una partida més semblant a la d'un casino. |
+| US-11 | 3 | Com a jugador, vull que cada bot jugui amb un criteri propi i conegut per comparar les seves decisions amb les meves. |
+| US-12 | 3 | Com a jugador, vull veure l'aposta, el saldo i el resultat de cada bot per seguir com els va la sessió. |
 
 ## 4. Models Mermaid
+
+Els models 4.1 a 4.4 documenten la base v1/v2 sense bots. En v3 amb bots,
+les ampliacions de 2.2 i 11 substitueixen les condicions de finalització
+immediata per natural o excés del jugador; 4.5 i 4.6 modelen aquesta ampliació.
 
 ### 4.1 Crupier automàtic: estats, esdeveniments, guardes i accions
 
@@ -222,6 +303,100 @@ classDiagram
 Cada carta d'una ronda és a la baralla pendent o a una sola mà, mai a dos
 llocs simultàniament. La taula PREPARADA pot tenir mans buides; els resultats
 de l'historial només existeixen després de resoldre.
+
+### 4.5 Jugadors bot: estats, esdeveniments, guardes i accions
+
+Model de v3.0. Cada seient actiu té una instància d'aquesta màquina d'estats.
+Les transicions de configuració es produeixen a PREPARADA. Les de joc les
+executa el servidor en repartir o en tancar el torn humà, segons 2.2;
+el navegador mai decideix si un bot demana carta. Les guardes de
+`Avaluant` depenen de la personalitat del seient i de la carta visible del crupier.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Desactivat
+    Desactivat --> EsperantRonda: activar_seient [nou o no retirat] / inicialitzar o recuperar saldo i comptadors
+    Desactivat --> Retirat: activar_seient [retirada conservada] / recuperar seient sense recarregar saldo
+    EsperantRonda --> Desactivat: desactivar_seient / conservar saldo i comptadors
+    Retirat --> Desactivat: desactivar_seient / conservar retirada i saldo
+    EsperantRonda --> Retirat: iniciar [saldo bot < aposta fixa] / marcar retirat sense repartir
+    Retirat --> Retirat: iniciar / romandre fora de la ronda
+    Retirat --> EsperantRonda: reiniciar_sessio / restablir saldo 1000
+    EsperantRonda --> EsperantRonda: reiniciar_sessio / restablir saldo i comptadors
+    Desactivat --> Desactivat: reiniciar_sessio / restablir dades si ja existien
+    EsperantRonda --> Apostant: iniciar [saldo bot >= aposta fixa] / descomptar aposta fixa
+    Apostant --> EsperantTorn: cartes_rebudes / rebre dues cartes visibles
+    EsperantTorn --> Finalitzat: resolucio_natural [crupier amb natural] / comparar naturals i liquidar una vegada
+    EsperantTorn --> PlantatNatural: resolucio_natural [ma natural i crupier sense natural] / conservar ma
+    EsperantTorn --> Avaluant: torn_bot [sense natural i torn huma tancat] / calcular punts
+    Avaluant --> Demanant: avaluar [guarda de personalitat certa i punts < 21] / extreure carta
+    Demanant --> Avaluant: carta_rebuda / recalcular asos
+    Avaluant --> Plantat: avaluar [punts <= 21 i no cal demanar] / conservar ma
+    Avaluant --> Passat: avaluar [punts > 21] / registrar exces
+    Plantat --> Finalitzat: tancar_ronda / comparar i liquidar una vegada
+    PlantatNatural --> Finalitzat: tancar_ronda / liquidar 2,5 per aposta
+    Passat --> Finalitzat: tancar_ronda / liquidar derrota una vegada
+    Finalitzat --> EsperantRonda: nova_ronda / buidar ma i conservar saldo i comptadors
+    Finalitzat --> EsperantRonda: reiniciar_sessio / restablir saldo i comptadors
+
+    note right of Avaluant
+        PRUDENT: suau total <= 17, dura total < 15
+        AGRESSIU: suau total <= 18
+        AGRESSIU dura: total < 17 si visible de 2 a 6
+        AGRESSIU dura: total < 19 si visible 7 o mes o as
+    end note
+
+    note right of Passat
+        El crupier nomes juga si queda alguna
+        ma sense natural ni exces pendent de comparacio
+    end note
+```
+
+### 4.6 Seqüència d'una ronda amb bots
+
+Model opcional de v3.0. Si l'humà té natural, l'automatisme acaba dins de
+POST /api/ronda. En cas contrari acaba en la petició que tanca el seu torn.
+La carta oculta només s'envia quan la ronda és RESOLTA; la baralla mai s'envia.
+
+```mermaid
+sequenceDiagram
+    participant N as Navegador
+    participant F as Flask
+    participant M as Motor
+    participant B as Bots actius
+    participant C as Crupier
+    N->>F: POST /api/ronda amb aposta i revisio
+    F->>M: validar revisio, estat i aposta
+    M->>M: barrejar baralla nova de 52 cartes
+    M->>B: cobrar aposta fixa o marcar retirat sense repartir
+    M->>M: repartir participants i crupier en dues voltes
+    alt Crupier amb natural
+        M->>C: revelar sense robar
+    else Crupier sense natural
+        opt Jugador sense natural
+            M-->>F: vista publica sense carta oculta
+            F-->>N: TORN_JUGADOR amb bots visibles
+            N->>F: plantar o demanar fins a tancar el torn
+            F->>M: validar revisio i tancar torn huma
+        end
+        loop Per cada bot participant sense natural per ordre de seient
+            loop Mentre la guarda de personalitat exigeixi demanar
+                M->>B: avaluar nomes ma propia i carta visible
+                B-->>M: demanar carta
+                M->>M: extreure carta i recalcular asos
+            end
+        end
+        alt Queda una ma pendent de comparacio
+            M->>C: executar torn fins a 17 o mes
+            C-->>M: punts finals del crupier
+        else Nomes naturals o mans passades
+            M->>C: revelar sense robar
+        end
+    end
+    M->>M: liquidar i registrar cada participant una sola vegada
+    M-->>F: resultats del jugador i de cada seient
+    F-->>N: estat RESOLTA amb saldos i comptadors actualitzats
+```
 
 ## 5. Requisits de l'increment 1
 
@@ -733,3 +908,373 @@ a v2 el substitueixen els casos GS-11. Els altres escenaris de v1 continuen
 vigents amb dades sense naturals inicials. Les proves de repartiment han de
 comprovar tots els pals/valors i la reutilització d'una baralla nova, sense
 afirmar que dues barreges aleatòries hagin de ser sempre diferents.
+
+## 11. Increment 3 - taula amb jugadors bot (v3.0)
+
+Aquest increment conserva v2.0 amb 0 bots i amplia regles quan hi ha bots.
+Els escenaris GS-01 a GS-20 continuen vigents amb les adaptacions de versió
+ja documentades a la secció 10 i configuració de 0 bots. El contracte s'amplia
+amb el camp `bots`; comparar el JSON complet exigeix admetre aquest camp nou.
+Amb bots s'amplien explícitament RF-02/RF-15 (repartiment), RF-06/RF-07/RF-17
+(continuació per altres mans), RF-20 (punts finals de taula a l'historial)
+i RF-23 (reinici amb seients). Les decisions són a 2.2 i els models a 4.5/4.6.
+
+### 11.1 Requisits de l'increment 3
+
+- **RF-28:** Mentre la taula sigui `PREPARADA`, el sistema Blackjack ha de
+  proveir al jugador la capacitat de fixar el nombre de seients de bot actius
+  en 0, 1 o 2; fora de `PREPARADA` ha de rebutjar la petició aplicant RF-13.
+- **RF-29:** Si el nombre de bots rebut no és un enter de 0 a 2, el sistema
+  Blackjack ha de retornar HTTP 400 i `Configuracio de bots invalida`, sense
+  modificar seients, saldos, cartes ni revisió.
+- **RF-30:** En activar un seient per primera vegada, el sistema Blackjack
+  ha d'assignar-li la personalitat fixa de 2.2 i saldo propi de 1000 fitxes;
+  en desactivar-lo o reactivar-lo, ha de conservar saldo, comptadors i retirada,
+  sense alterar les dades del jugador ni recarregar fitxes.
+- **RF-31:** Quan el jugador iniciï una ronda amb seients actius, el sistema
+  Blackjack ha de descomptar a cada bot no retirat la seva aposta fixa i
+  repartir dues cartes visibles a cada participant en l'ordre de la secció 2.2.
+  Aquest requisit amplia RF-02 i RF-15 sense modificar-los per a 0 bots.
+- **RF-32:** Si en iniciar una ronda el saldo d'un bot és inferior a la seva
+  aposta fixa, el sistema Blackjack ha de marcar-lo com a `RETIRAT`, no
+  repartir-li cartes ni cobrar-li res, i continuar la ronda amb la resta.
+- **RF-33:** Quan acabi el torn del jugador, el sistema Blackjack ha de
+  resoldre el torn de cada bot participant sense natural per ordre de seient
+  aplicant les guardes
+  de personalitat de la secció 2.2 i l'ajust d'asos de RF-03, dins de la
+  mateixa petició; si l'humà té natural i el crupier no, ha d'executar-los
+  dins del mateix inici de ronda, sense esperar una acció humana impossible.
+- **RF-34:** Si el crupier no té natural, el sistema Blackjack ha d'executar
+  el seu torn només quan quedi almenys una mà pendent de comparació després
+  dels torns dels participants; en qualsevol altre cas, ha de revelar sense
+  robar. Aquest requisit amplia RF-06, RF-07 i RF-17 segons 2.2.
+- **RF-35:** En resoldre una ronda, el sistema Blackjack ha de liquidar la mà
+  de cada bot una única vegada amb el retorn brut de la secció 2 i actualitzar
+  només els comptadors d'aquell seient. La ronda ha de liquidar també la mà
+  humana una vegada segons el seu propi resultat, sense transferir guanys
+  ni pèrdues dels bots al jugador. La liquidació global és atòmica.
+- **RF-36:** El sistema Blackjack ha de mostrar cada seient actiu amb el seu
+  nom, la seva personalitat, les seves cartes, els seus punts, la seva aposta
+  fixa, el seu saldo i el seu resultat o la indicació de retirat, complint
+  RNF-05 i RNF-06 als dos viewports.
+- **RF-37:** Quan el jugador confirmi el reinici, el sistema Blackjack ha de
+  restablir també el saldo, els comptadors i l'estat de retirada de cada
+  bot ja creat, inclosos els desactivats, conservant el nombre de seients
+  configurat i incrementant la revisió una vegada per tot el reinici.
+- **RF-38:** Mentre hi hagi seients actius, el panell `Regles` de RF-12 ha de
+  descriure les guardes de cada personalitat, l'ordre de torns i la
+  independència dels saldos dels bots respecte del saldo del jugador.
+
+### 11.2 Ampliació del contracte web
+
+| Mètode i ruta | Funció | Increment |
+|---|---|---|
+| POST /api/taula | Fixar el nombre de seients de bot actius | 3 |
+
+`POST /api/taula` segueix l'ordre de validació de la secció 8: JSON i revisió
+vàlids (400), revisió actual i estat `PREPARADA` (409) i, finalment, `bots`
+enter de 0 a 2 (400). Un booleà o un decimal no són valors vàlids. Com qualsevol
+mutació correcta, incrementa la revisió una vegada.
+Amb el mateix nombre de bots es retorna èxit i s'incrementa revisió, però
+no s'alteren les dades dels seients. Sense sessió inicialitzada es retorna
+409, com a la resta de POST; cal començar per GET /api/estat.
+
+En v3 la vista pública afegeix `bots`, una llista ordenada per seient amb
+`seient`, `nom`, `personalitat`, `estat`, `cartes`, `punts`, `aposta_meitats`,
+`saldo_meitats`, `resultat` i `comptadors`. `seient` és 1 o 2, `nom` és
+`Bot 1` o `Bot 2`, i `personalitat` és `PRUDENT` o `AGRESSIU` respectivament.
+`comptadors` conté `jugades`, `victories`, `derrotes` i `empats`, enters no negatius.
+Amb 0 bots la llista és buida i els altres camps mantenen el comportament v2;
+el JSON no és literalment idèntic, perquè afegeix `bots`.
+L'estat d'un seient és `ESPERANT`, `EN_JOC`,
+`PLANTAT`, `PASSAT`, `RESOLT` o `RETIRAT`; `resultat` és null mentre la ronda
+no estigui resolta. Els imports continuen sent enters en mitges fitxes amb
+sufix `_meitats`. El servidor no accepta cap dada de bot enviada pel navegador
+com a autoritat: el navegador només pot fixar quants seients hi ha actius.
+
+A PREPARADA cada bot habilitat mostra `ESPERANT` o `RETIRAT`, cartes buides,
+punts 0, `aposta_meitats` 0 i `resultat` null. Durant TORN_JUGADOR, els bots
+participants mostren `EN_JOC` o `PLANTAT` si tenen natural; cap natural es paga
+encara. A RESOLTA, mostren `RESOLT` amb cartes i resultat finals. `PASSAT` és
+un estat intern del torn automàtic que no requereix una resposta intermèdia.
+Un retirat sempre mostra mà buida, punts 0, aposta 0 i resultat null; el seu
+saldo i comptadors es conserven. Els desactivats no apareixen a la llista.
+`aposta_meitats` és l'aposta cobrada de la ronda, no la fixa de la personalitat;
+la UI pot etiquetar l'aposta fixa de 10/50 segons 2.2 fins i tot si no participa.
+`resultat` té el mateix format de tipus/motiu que el del jugador.
+
+Configurar bots i tots els seus efectes són una única mutació. Igualment,
+un POST que resol jugador, bots i crupier incrementa la revisió una sola vegada,
+no per cada carta o seient; dues peticions simultànies amb revisió antiga es
+rebutgen sense cobraments parcials. RNF-03 aïlla també els bots entre sessions.
+La resposta inicial només és TORN_JUGADOR si l'humà té una decisió pendent;
+si ell o el crupier té natural, l'automatisme completa la ronda i retorna RESOLTA.
+
+### 11.3 Criteris d'acceptació Gherkin
+
+#### GS-21: Configurar els seients de la taula (RF-28, RF-29, RF-30)
+```gherkin
+Escenari: Activar dos bots
+  Atès que una sessió v3 nova està PREPARADA amb 0 bots
+  Quan el jugador fixa 2 bots amb revisió actual
+  Aleshores el seient 1 és PRUDENT i el seient 2 és AGRESSIU
+  I cada bot té saldo 1000, comptadors a zero i estat ESPERANT
+  I el saldo i les estadístiques del jugador no canvien
+
+Esquema de l'escenari: Rebutjar configuracions invàlides
+  Atès que la taula està PREPARADA
+  Quan arriba una configuració de bots <valor> amb revisió actual
+  Aleshores la resposta és 400 amb Configuracio de bots invalida i cap dada canvia
+  Exemples:
+    | valor           |
+    | absent          |
+    | -1              |
+    | 3               |
+    | 1.5             |
+    | 1.0             |
+    | true            |
+    | text no numeric |
+    | null            |
+    | llista buida    |
+
+Esquema de l'escenari: Configurar fora de PREPARADA
+  Atès que l'estat és <estat>
+  Quan s'envia una configuració de 2 bots amb revisió actual
+  Aleshores la resposta és 409 amb Accio no permesa i els seients no canvien
+  Exemples:
+    | estat        |
+    | TORN_JUGADOR |
+    | RESOLTA      |
+```
+
+#### GS-22: Repartiment amb bots i informació visible (RF-31, RNF-02)
+```gherkin
+Escenari: Repartir amb dos bots actius
+  Atès que la taula té 2 bots i el jugador aposta 10
+  I la baralla controlada comença per 10, 9, 4, 8, 7, 2, 6, K
+  Quan el jugador inicia la ronda
+  Aleshores el jugador té 10 i 7 amb 17 punts
+  I el seient 1 té 9 i 2 amb 11 punts i el seient 2 té 4 i 6 amb 10 punts
+  I es veu el 8 del crupier, 8 punts visibles i una carta oculta
+  I la resposta no conté el valor K, el seu pal ni el total real del crupier
+  I queden 44 cartes al servidor i l'estat és TORN_JUGADOR
+  I el saldo del jugador és 990, el del seient 1 és 990 i el del seient 2 és 950
+```
+
+#### GS-23: Guardes de personalitat (RF-33)
+```gherkin
+Esquema de l'escenari: Resoldre el torn d'un bot
+  Atès que el bot <personalitat> té <ma> i la carta visible del crupier és <visible>
+  I les cartes següents de la baralla són <seguents>
+  Quan el jugador tanca el seu torn
+  Aleshores el bot acaba amb <punts> punts i ha demanat <nombre> cartes
+  Exemples:
+    | personalitat | ma    | visible | seguents | punts | nombre |
+    | PRUDENT      | 9, 5  | 10      | 3        | 17    | 1      |
+    | PRUDENT      | 10, 5 | 6       | 2        | 15    | 0      |
+    | PRUDENT      | A, 5  | 10      | 2        | 18    | 1      |
+    | PRUDENT      | A, 6  | 10      | K        | 17    | 1      |
+    | PRUDENT      | A, 7  | 10      | 2        | 18    | 0      |
+    | AGRESSIU     | 10, 7 | 9       | 2        | 19    | 1      |
+    | AGRESSIU     | 10, 7 | 5       | 2        | 17    | 0      |
+    | AGRESSIU     | A, 7  | 5       | 2        | 20    | 1      |
+    | AGRESSIU     | A, 8  | 5       | 2        | 19    | 0      |
+    | AGRESSIU     | 10, 8 | A       | K        | 28    | 1      |
+    | AGRESSIU     | 10, 8 | 6       | 2        | 18    | 0      |
+    | AGRESSIU     | 10, 8 | 7       | A        | 19    | 1      |
+    | AGRESSIU     | 10, 9 | 10      | 2        | 19    | 0      |
+    | PRUDENT      | A, K  | 9       | 2        | 21    | 0      |
+```
+Cada fila aïlla la mà del bot que es prova; no s'han d'introduir robatoris
+d'un seient anterior a la seva baralla de prova. Es comproven límits de mà
+suau/dura, transició de suau a dura, visibles 6/7/as i natural. Cap bot demana
+amb 21 punts o més. A les proves de taula s'afegeix un cas amb dos bots que
+demanen, per comprovar que el seient 2 rep les cartes restants després de l'1.
+
+#### GS-24: El crupier juga si queda una mà pendent de comparació (RF-34)
+```gherkin
+Escenari: El jugador es passa amb un bot encara a la taula
+  Atès que hi ha 1 bot PRUDENT, aposta humana 10 i saldos inicials 1000
+  I la baralla comença per 10, 10, 9, 8, 8, 7, K, 2
+  Quan el jugador demana carta i rep una K
+  Aleshores el jugador perd amb 28 punts i no rep més cartes
+  I el bot resol el seu torn i es planta amb 18 punts
+  I el crupier demana el 2 i acaba amb 18 perquè queda una mà pendent de comparació
+  I el jugador queda amb saldo 990 i el bot empata amb saldo 1000
+  I l'historial humà registra derrota, 28 punts propis i 18 del crupier
+
+Escenari: Tots els participants s'han passat
+  Atès que hi ha 1 bot actiu, el jugador s'ha passat i el bot també
+  Quan es resol la ronda
+  Aleshores el crupier revela la seva mà sense demanar cap carta
+  I tots dos perden la seva aposta
+
+Esquema de l'escenari: Decidir el torn del crupier després dels participants
+  Atès que no hi ha naturals i els punts finals són <huma> i <bot>
+  I el crupier té 16 i la següent carta és 2
+  Quan s'avalua si ha de jugar el crupier
+  Aleshores demana <robatoris> cartes
+  Exemples:
+    | huma | bot | robatoris |
+    | 18   | 18  | 1         |
+    | 28   | 18  | 1         |
+    | 18   | 24  | 1         |
+    | 28   | 24  | 0         |
+```
+
+#### GS-25: Liquidació i retirada dels bots (RF-32, RF-35)
+```gherkin
+Esquema de l'escenari: Liquidar cada bot una sola vegada
+  Atès que el bot <personalitat> té saldo 1000 i aposta fixa <aposta>
+  Quan la ronda es resol amb <resultat> per a aquest bot
+  Aleshores el seu saldo final és <saldo> i els seus comptadors sumen una jugada
+  I la mà humana es liquida només segons el seu resultat, sense imports del bot
+  I repetir una petició antiga o recarregar no torna a pagar-lo
+  Exemples:
+    | personalitat | aposta | resultat         | saldo |
+    | PRUDENT      | 10     | derrota          | 990   |
+    | PRUDENT      | 10     | empat            | 1000  |
+    | AGRESSIU     | 50     | victoria normal  | 1050  |
+    | AGRESSIU     | 50     | victoria natural | 1075  |
+
+Escenari: Bot sense saldo suficient
+  Atès que el bot AGRESSIU té saldo 30 i aposta fixa 50
+  Quan el jugador inicia una ronda
+  Aleshores el bot queda RETIRAT, no rep cartes i el seu saldo continua sent 30
+  I la ronda es reparteix i es juga amb la resta de participants
+  Quan el jugador confirma el reinici de la sessió
+  Aleshores el bot torna a saldo 1000, estat ESPERANT i comptadors a zero
+```
+Provar també els límits: PRUDENT amb 10 i AGRESSIU amb 50 sí juguen; PRUDENT
+amb 9,5 i AGRESSIU amb 49,5 no. Un retirat no incrementa jugades ni consumeix
+cartes: amb dos seients habilitats i només un participant es reparteixen 6
+cartes; amb tots dos retirats, 4 i es conserven els resultats v2.
+
+#### GS-26: Presentació dels seients (RF-36, RF-38)
+```gherkin
+Esquema de l'escenari: Mostrar la taula amb bots
+  Atès que el viewport és <mida> i hi ha 2 bots actius
+  Quan el jugador juga una ronda completa
+  Aleshores cada seient mostra nom, personalitat, cartes, punts, aposta fixa i saldo
+  I les cartes són llegibles sense solapaments ni scroll horitzontal
+  I el resum textual inclou els seients sense revelar la carta oculta
+  Exemples:
+    | mida     |
+    | 1280x720 |
+    | 390x844  |
+
+Escenari: Regles amb bots actius
+  Atès que hi ha seients actius
+  Quan el jugador obre Regles
+  Aleshores el panell descriu les guardes de cada personalitat i l'ordre de torns
+  I indica que els saldos dels bots són independents del seu
+  I l'estat del servidor no canvia
+```
+
+#### GS-27: Compatibilitat amb la taula sense bots (RF-28, RF-34)
+```gherkin
+Escenari: Regressió amb 0 bots
+  Atès que una sessió v3 té 0 bots actius
+  Quan s'executen els escenaris GS-02, GS-04, GS-06, GS-11 i GS-12
+  Aleshores els resultats, els saldos i el nombre de cartes restants són els de v2
+  I la vista pública conté una llista de bots buida
+  I el crupier no demana cartes quan el jugador es passa
+```
+
+#### GS-28: Naturals i continuació automàtica de la taula (RF-33, RF-34, RF-35)
+```gherkin
+Escenari: Natural humà sense bloquejar els bots
+  Atès que hi ha 1 bot PRUDENT, aposta humana 10 i saldos 1000
+  I la baralla comença per A, 10, 9, K, 5, 7, 2
+  Quan s'inicia la ronda
+  Aleshores la mateixa petició retorna RESOLTA sense esperar plantar-se
+  I l'humà té natural, el bot es planta amb 15 i el crupier acaba amb 18
+  I el saldo humà és 1015 i el del bot és 990
+  I l'historial i els comptadors registren una sola ronda
+
+Escenari: Tots els participants amb natural
+  Atès que hi ha 1 bot PRUDENT, aposta humana 10 i saldos 1000
+  I la baralla comença per A, A, 9, K, Q, 7
+  Quan s'inicia la ronda
+  Aleshores retorna RESOLTA amb saldo humà 1015 i saldo del bot 1015
+  I el crupier revela 16 punts sense robar cap carta
+
+Escenari: Natural exclusiu del bot
+  Atès que hi ha 1 bot PRUDENT i la baralla comença per 10, A, 9, 8, K, 7, 2
+  Quan s'inicia la ronda amb aposta 10
+  Aleshores continua TORN_JUGADOR i el natural del bot encara no està pagat
+  Quan el jugador es planta amb 18
+  Aleshores el bot no demana, el crupier arriba a 18 i es resol la taula
+  I l'humà empata amb saldo 1000 i el bot guanya amb saldo 1015
+
+Escenari: Natural del crupier amb un bot natural
+  Atès que hi ha 1 bot PRUDENT i la baralla comença per 10, A, A, 8, K, Q
+  Quan s'inicia la ronda amb aposta 10
+  Aleshores retorna RESOLTA sense torns addicionals
+  I el jugador perd amb saldo 990 i el bot empata amb saldo 1000
+```
+Totes les cartes d'un mateix valor utilitzen pals diferents. Provar també
+humà passat amb bot natural: es revela el crupier sense robar perquè cap mà
+necessita comparació. Amb dos bots, un natural no impedeix que l'altre jugui.
+
+#### GS-29: Configuració persistent i reinici (RF-28, RF-30, RF-37)
+```gherkin
+Escenari: Desactivar no recarrega fitxes
+  Atès que la taula està PREPARADA amb 2 bots ja creats
+  I PRUDENT té 980 i AGRESSIU té 30 i estat RETIRAT, amb comptadors coneguts
+  Quan es configura 0 bots i després es configuren 2
+  Aleshores recuperen els mateixos saldos, comptadors i retirada
+  I repetir la configuració 2 tampoc els restableix
+
+Escenari: Reiniciar també els seients amagats
+  Atès que s'han creat dos bots amb dades modificades i ara només hi ha 1 habilitat
+  Quan el jugador confirma el reinici
+  Aleshores es conserva 1 bot habilitat i tots dos saldos guardats tornen a 1000
+  I tots els comptadors i retirades es restableixen, i la revisió augmenta una vegada
+  Quan el jugador torna a habilitar 2 bots
+  Aleshores el segon té també saldo 1000 i comptadors a zero
+```
+Cancel·lar la confirmació conserva tant dades visibles com amagades. Una
+recàrrega recupera configuració i saldos; un altre client continua amb 0 bots.
+
+#### GS-30: Mutacions atòmiques amb bots (RF-29, RF-31, RF-35, RNF-03, RNF-07)
+```gherkin
+Escenari: Doble petició de tancament
+  Atès que hi ha 2 bots i és TORN_JUGADOR
+  Quan dues peticions de plantar-se arriben amb la mateixa revisió
+  Aleshores només una resol la taula i l'altra retorna 409
+  I cada participant cobra i incrementa jugades una sola vegada
+  I hi ha una entrada nova a l'historial humà i una sola revisió addicional
+
+Escenari: Configuració obsoleta
+  Atès que dues peticions de configuració porten la mateixa revisió actual
+  Quan es processen totes dues
+  Aleshores només una configura seients i l'altra retorna 409 sense cap canvi
+
+Escenari: Aposta humana invàlida no cobra bots
+  Atès que hi ha 2 bots amb saldos i comptadors coneguts
+  Quan s'intenta iniciar amb una aposta humana invàlida i revisió actual
+  Aleshores retorna 400 i no canvien cartes, seients, saldos, comptadors ni revisió
+```
+Verificar també l'ordre d'errors: JSON o revisió de tipus incorrecte dona 400
+abans de validar `bots`; revisió obsoleta dona 409 abans d'un nombre invàlid.
+Dos clients amb cookies independents no comparteixen ni configuració ni saldos.
+
+### 11.4 Traçabilitat de l'increment 3
+
+| Requisits | Històries o necessitat | Escenaris |
+|---|---|---|
+| RF-28, RF-29, RF-30 | US-10 | GS-21, GS-27, GS-29, GS-30 |
+| RF-31 | US-10 | GS-22, GS-30 |
+| RF-32 | US-12 | GS-25 |
+| RF-33 | US-11 | GS-23, GS-28 |
+| RF-34 | US-10, US-11 | GS-24, GS-27, GS-28 |
+| RF-35 | US-12 | GS-25, GS-28, GS-30 |
+| RF-36 | US-12 | GS-26 |
+| RF-37 | US-12 | GS-25, GS-29 |
+| RF-38 | US-11 | GS-26 |
+| RNF-02, RNF-03, RNF-07 | Informació oculta, aïllament i concurrència amb bots | GS-22, GS-25, GS-29, GS-30 |
+| RNF-05, RNF-06 | Adaptació i accés amb seients | GS-26 |
+
+Els escenaris GS-21 a GS-30 no substitueixen cap escenari anterior. Les proves
+de v3 han d'incloure la regressió de GS-27 abans de donar l'increment per tancat.

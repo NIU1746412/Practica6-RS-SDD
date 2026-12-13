@@ -28,8 +28,8 @@ crear el contenedor. No se ha comprobado todavía su construcción en este equip
 2. Abrir la carpeta en el contenedor con Docker Desktop en marcha.
 3. Leer entre todos SPECIFICATIONS.md y comprobar que podemos explicar:
    ases, 17 suave, natural, devolución frente a beneficio, carta oculta,
-   revisión de estado, historial y reinicio.
-4. Previsualizar los dos bloques Mermaid en GitHub o en VS Code.
+   revisión de estado, historial, reinicio y las políticas de los bots.
+4. Previsualizar los seis bloques Mermaid en GitHub o en VS Code.
 5. Si acordamos un cambio, modificar primero la especificación, actualizar
    tareas y hacer un commit documental. No corregir requisitos para ocultar
    un error del código.
@@ -78,7 +78,8 @@ dependències. Verifica-la, registra les evidències i atura't en acabar.
 
 ## Decisiones que hemos concretado
 
-- Se mantienen exactamente dos incrementos, como en la propuesta.
+- La propuesta original tenía dos incrementos; ahora el equipo ha acordado
+  un tercero dedicado a bots. Implementar y validar v1, después v2 y después v3.
 - Saldo inicial 1000 y apuesta mínima 10, conforme al boceto.
 - Historial y reinicio ya aparecían en el boceto: ahora tienen reglas y pruebas.
 - Atajos D/P son la ampliación nueva elegida por el equipo tras la petición
@@ -92,12 +93,21 @@ dependències. Verifica-la, registra les evidències i atura't en acabar.
   el servidor cobra una única vez al repartir. Se mantiene el campo numérico.
 - Se incorporaron glosario y modelos de ronda/dominio tras revisar la
   aportación de un compañero; las decisiones están en REVISION_APORTACION.md.
+- La rama NPC-addition aporta hasta dos bots de servidor que comparten mesa
+  y baraja con el humano, con saldo propio y personalidades PRUDENT/AGRESSIU.
+  El humano sigue controlando su mano; los bots son otros participantes.
+- Si el humano recibe natural, la petición inicial resuelve los turnos
+  pendientes automáticamente. El crupier solo roba si queda una mano sin
+  natural ni exceso que necesite comparación. Véase REVISION_NPC.md.
+- Desactivar/reactivar un bot conserva sus datos; el reinicio confirmado
+  restablece también los bots ocultos y conserva cuántos están habilitados.
 
 ## Revisión antes de la defensa
 
 Ensayar diez minutos: 1 minuto de objetivo y stack, 2 de especificación y
 Mermaid, 4 de demostración, 2 de pytest/Git y 1 para explicar ampliaciones.
-Preparar una ronda normal, un natural probado con pytest y un reinicio.
+Preparar una ronda normal, un natural probado con pytest, un reinicio y una
+ronda con dos bots. Explicar sus políticas con GS-23 y mostrar regresión con 0 bots.
 No añadir al juego un botón para amañar cartas con el fin de hacer la demo.
 
 Todos deben saber localizar qué determina cada comportamiento:
@@ -110,6 +120,8 @@ Todos deben saber localizar qué determina cada comportamiento:
 | ¿Por qué no se filtra la carta oculta? | RNF-02, GS-02 y vista pública de API |
 | ¿Por qué un doble clic no cobra dos veces? | RNF-07 y GS-08 |
 | ¿Qué se incorporó en cada iteración? | Tabla de versiones, TASKS.md e historial Git |
+| ¿Qué hace que cada bot pida o se plante? | Sección 2.2, RF-33, modelo 4.5 y GS-23 |
+| ¿Qué ocurre si el humano recibe natural con bots en la mesa? | RF-33/RF-34 y GS-28: ejecución automática sin esperar otro clic |
 
 Antes de entregar, completar F.1. No considerar este repositorio inicial una
 entrega terminada: faltan implementación, pruebas ejecutadas y validación visual.

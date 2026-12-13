@@ -22,13 +22,14 @@
 - Flask decideix cartes, puntuació, resultat i saldo; Canvas només representa.
 - Separar a JavaScript transport HTTP, dibuix i controls en mòduls petits.
 - Editar l'aposta proposada al navegador no cobra fitxes: només iniciar la ronda.
+- Increment 3: bots de servidor amb saldos propis; política només amb mà pròpia i carta visible.
 
 ## Fonts de veritat i gestió de tasques
 1. Llegir AGENTS.md, SPECIFICATIONS.md i TASKS.md abans de començar.
 2. Identificar la primera tasca pendent amb dependències completades.
 3. Marcar-la [/] i executar únicament aquesta tasca durant el torn.
 4. Escriure primer les proves dels criteris aplicables i després implementar.
-5. No anticipar funcions del segon increment durant el primer.
+5. Executar increments 1, 2 i 3 en ordre; no anticipar funcions de versions posteriors.
 6. Verificar requisits i escenaris associats, més les regressions aplicables.
 7. Les proves han d'emprar baralles i sessions controlades, sense alterar dades reals.
 8. Registrar comandes i resultats reals a TASKS.md; distingir pytest de comprovació manual.

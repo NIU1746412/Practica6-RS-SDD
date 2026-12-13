@@ -167,7 +167,7 @@ adaptacions de versió de la secció 10. El JSON afegeix `bots: []`: les proves
 de resposta completa s'han d'adaptar a aquest camp, sense canviar resultats,
 saldos, cartes ni les regles anteriors.
 
-- [ ] **3.1 - Personalitats i guardes al motor.** Afegir a `src/joc.py` les
+- [x] **3.1 - Personalitats i guardes al motor.** Afegir a `src/joc.py` les
   personalitats PRUDENT i AGRESSIU amb aposta fixa i decisió demanar/plantar-se
   a partir dels punts, la suavitat de la mà i la carta visible del crupier;
   no rebre carta oculta, ordre de baralla ni dades dels altres jugadors.
@@ -512,3 +512,9 @@ Verificacio real: python -m pytest test -q -> 152 passed in 1.78s. git diff --ch
 Validacio v2 RF-01 a RF-27/RNF-01 a07 i GS-01 a20 amb ampliacions. Suite completa i smokes de les tasques2.6/2.6b/2.6c/2.7: apostes, imports exactes, rondes, historial, estadistiques, reinici i teclat. Playwright addicional amb vista controlada de saldo9.5: inici bloquejat, missatge literal correcte i Regles/Reiniciar disponibles, sense errors. Models base: retorns naturals, prioritat, S17 i revisio alineats amb motor. README/guia/instruccions actualitzats a estat executable i autoria real OpenCode/Codex. Els bots encara no estan implementats.
 
 Verificacio real: python -m pytest test -q -> 152 passed in 1.79s. git diff --check sense errors.
+
+### Tasca 3.1 - continuacio amb Codex
+
+RF-30/RF-33 i GS-23. Funcio pura ha_de_demanar amb ma propia i una unica carta visible; sense sessio, Flask, carta oculta ni baralla. PRUDENT aposta10 i AGRESSIU50 definides al motor. Proves de tots els llindars GS-23, mans suaus/dures, visible6/7/as i bloqueig amb21 o exces.
+
+Verificacio real: python -m pytest test -q -> 167 passed in 1.76s. git diff --check sense errors.

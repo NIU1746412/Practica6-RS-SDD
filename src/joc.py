@@ -80,6 +80,29 @@ def es_natural(cartes):
     )
 
 
+APOSTES_BOT = {"PRUDENT": 10, "AGRESSIU": 50}
+
+
+def es_suau(cartes):
+    minim = sum(1 if c.valor == "A" else PUNTS_VALOR[c.valor] for c in cartes)
+    return calcular_punts(cartes) > minim
+
+
+def ha_de_demanar(personalitat, cartes, visible):
+    """Decideix sense rebre la carta oculta ni la baralla pendent."""
+    if personalitat not in APOSTES_BOT:
+        raise ValueError("Personalitat desconeguda")
+    punts = calcular_punts(cartes)
+    if punts >= 21:
+        return False
+    if personalitat == "PRUDENT":
+        return punts <= 17 if es_suau(cartes) else punts < 15
+    if es_suau(cartes):
+        return punts <= 18
+    valor_visible = 11 if visible.valor == "A" else PUNTS_VALOR[visible.valor]
+    return punts < (17 if 2 <= valor_visible <= 6 else 19)
+
+
 class Estadistiques:
     def __init__(self):
         self.jugades = 0

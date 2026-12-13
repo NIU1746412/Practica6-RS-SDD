@@ -189,6 +189,7 @@ function aplicar_estat(dades) {
   actualitzar_resum(dades);
   actualitzar_resultat(dades);
   actualitzar_saldo(dades);
+  actualitzar_panells(dades);
   actualitzar_controls();
 }
 
@@ -293,6 +294,28 @@ function actualitzar_saldo(dades) {
   aposta.max = Math.floor(dades.saldo_meitats / 2);
   document.getElementById("estat-baralla").textContent = dades.cartes_restants == null
     ? "Baralla: pendent de repartir" : `Baralla: ${dades.cartes_restants}/52`;
+}
+
+function actualitzar_panells(dades) {
+  const stats = dades.estadistiques;
+  for (const nom of ["jugades", "victories", "derrotes", "empats", "naturals"]) {
+    document.getElementById(`stat-${nom}`).textContent = stats[nom];
+  }
+  document.getElementById("stat-percentatge").textContent =
+    `${stats.percentatge_victories.toFixed(1).replace(".", ",")}%`;
+  document.getElementById("stat-ratxa").textContent = stats.ratxa.longitud
+    ? `${stats.ratxa.longitud} ${stats.ratxa.tipus}` : "0";
+  document.getElementById("historial-buit").hidden = dades.historial.length > 0;
+  document.getElementById("historial").replaceChildren(...dades.historial.map((ronda) => {
+    const fila = document.createElement("li");
+    const nom = TEXT_RESULTAT[ronda.resultat.tipus];
+    const net = ronda.benefici_net_meitats;
+    fila.textContent = `#${ronda.numero} · ${nom}${ronda.natural ? " · Natural" : ""} · ` +
+      `${ronda.punts_jugador} / ${ronda.punts_crupier} punts · ` +
+      `Aposta ${fitxes(ronda.aposta_meitats)} · Net ${net > 0 ? "+" : ""}${fitxes(net)} · ` +
+      `Saldo ${fitxes(ronda.saldo_final_meitats)}`;
+    return fila;
+  }));
 }
 
 async function executar_mutacio(operacio) {

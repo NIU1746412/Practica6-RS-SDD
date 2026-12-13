@@ -132,7 +132,7 @@ vàlida i conservar al Git l'especificació de la primera versió.
   Escenaris: GS-10 a GS-12, GS-14, GS-19, GS-20. Dependència: 2.5.
   Verificació: pytest de vista pública i comprovació manual d'aposta/indicadors.
 
-- [ ] **2.6b - Panells d'estadístiques i historial.** Mostrar comptadors,
+- [x] **2.6b - Panells d'estadístiques i historial.** Mostrar comptadors,
   percentatge, ratxa, historial complet i balanç, conservats en nova ronda.
   Requisits: RF-19, RF-20, RF-27 (presentació), RNF-05, RNF-06.
   Escenaris: GS-13, GS-17, GS-20. Dependència: 2.6.
@@ -488,3 +488,9 @@ Verificacio real: python -m pytest test -q -> 152 passed in 1.77s. git diff --ch
 RF-14 a RF-18, RF-21, RF-25/26/27; GS-10/12/14/19/20. Interficie amb camp numeric, fitxes +10/+25/+50, esborrar, saldo actual i previst, balanc, aposta cobrada i baralla. Nomes POST iniciar cobra fitxes; controls bloquejats durant ronda i validacio de proposta abans de repartir. Playwright/Chrome: esborrar+25+25 mostra proposta50 i saldo1000, previst950; aposta11 arriba al servidor i bloqueja edicio. Vista390x844 sense overflow i consola sense errors. Imports presentats amb decimals exactes de mitja fitxa.
 
 Verificacio real: python -m pytest test -q -> 152 passed in 1.67s. git diff --check sense errors.
+
+### Tasca 2.6b - continuacio amb Codex
+
+RF-19/RF-20/RF-27 i GS-13/17/20. Panells accessibles d estadistiques i historial, imports formatats i llista completa mes recent primer. Playwright: tres rondes reals conservades en recarregar, tres entrades i comptadors coherents; vista controlada de 30 entrades per provar llista desplacable sense perdre files. Layout mobil390px sense overflow, consola sense errors; captures fora del repositori. No es calculen resultats ni percentatges al navegador.
+
+Verificacio real: python -m pytest test -q -> 152 passed in 1.85s. git diff --check sense errors.

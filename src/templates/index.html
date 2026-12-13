@@ -55,6 +55,27 @@
                     aria-controls="dialeg-regles">Regles</button>
         </div>
 
+        <div class="panells-sessio">
+            <section aria-labelledby="titol-estadistiques">
+                <h2 id="titol-estadistiques">Estadístiques</h2>
+                <dl class="estadistiques">
+                    <div><dt>Jugades</dt><dd id="stat-jugades">0</dd></div>
+                    <div><dt>Victòries</dt><dd id="stat-victories">0</dd></div>
+                    <div><dt>Derrotes</dt><dd id="stat-derrotes">0</dd></div>
+                    <div><dt>Empats</dt><dd id="stat-empats">0</dd></div>
+                    <div><dt>Naturals</dt><dd id="stat-naturals">0</dd></div>
+                    <div><dt>Victòries %</dt><dd id="stat-percentatge">0,0%</dd></div>
+                    <div><dt>Ratxa</dt><dd id="stat-ratxa">0</dd></div>
+                </dl>
+            </section>
+            <section aria-labelledby="titol-historial">
+                <h2 id="titol-historial">Historial de rondes</h2>
+                <p id="historial-buit">Encara no has acabat cap ronda.</p>
+                <ol id="historial" class="historial" tabindex="0"
+                    aria-label="Resultats de la sessió, més recent primer"></ol>
+            </section>
+        </div>
+
         <dialog id="dialeg-regles" aria-labelledby="titol-regles">
             <h2 id="titol-regles">Regles de la partida</h2>
 

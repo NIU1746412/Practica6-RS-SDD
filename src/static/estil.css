@@ -36,7 +36,17 @@ input, select { font: inherit; color: var(--text); background: var(--fons); bord
 input:focus-visible, select:focus-visible { outline: 3px solid var(--accent-fort); outline-offset: 3px; }
 #aposta { width: 7rem; margin: .4rem; }
 .fitxes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.panells-sessio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.panells-sessio section { background: var(--fons-alt); border: 1px solid #456044; border-radius: .7rem; padding: 1rem; min-width: 0; }
+h2 { color: var(--accent); font-size: 1.1rem; }
+.estadistiques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.estadistiques dt { color: var(--text-suau); font-size: .85rem; }
+.estadistiques dd { margin: .25rem 0 0; font-size: 1.2rem; font-weight: 600; }
+.historial { list-style: none; padding: 0; max-height: 18rem; overflow-y: auto; overflow-wrap: anywhere; }
+.historial li { border-bottom: 1px solid #456044; padding: .8rem 0; line-height: 1.6; font-size: .9rem; }
+.historial:focus-visible { outline: 3px solid var(--accent-fort); outline-offset: 3px; }
 @media (max-width: 640px) { .resum-sessio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .panells-sessio { grid-template-columns: 1fr; } }
 
 h1 {
     margin: 0.25rem 0 1rem;

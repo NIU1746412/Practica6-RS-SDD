@@ -245,7 +245,7 @@ saldos, cartes ni les regles anteriors.
   Escenaris: GS-21, GS-26, GS-29. Dependència: 3.8. Verificació: pytest existent i
   comprovació manual de focus, teclat i textos sense revelar la carta oculta.
 
-- [ ] **3.9 - Validació de v3.0.** Executar `python -m pytest test -q`, jugar
+- [x] **3.9 - Validació de v3.0.** Executar `python -m pytest test -q`, jugar
   sessions amb 0, 1 i 2 bots incloent naturals, bot retirat, jugador passat amb
   bot viu i reinici. Verificar els models 4.5 i 4.6 respecte del motor i
   registrar els resultats reals. Requisits: RF-01 a RF-38 i RNF-01 a RNF-07
@@ -566,3 +566,9 @@ Verificacio real: python -m pytest test -q -> 204 passed in 2.08s. git diff --ch
 RF-12/28/38 i RNF-06, GS-21/26/29. Selector0/1/2 amb configuracio perAPI, bloquejat fora de PREPARADA o durant peticio; resum aria-live amb cartes publiques, personalitats, saldos, resultats i comptadors. Regles condicionals v3 i tractament correcte de naturals amb altres mans pendents. Playwright real: activar2, jugar ambP, una jugada perbot, desactivar/reactivar conserva comptadors, Reglesv3 visibles i resumAGRESSIU, mobil390senseoverflow i zeroerrorsJS.
 
 Verificacio real: python -m pytest test -q -> 204 passed in 2.19s. git diff --check sense errors.
+
+### Tasca 3.9 - continuacio amb Codex
+
+Validacio v3 RF-01a38/RNF-01a07 i GS-01a30. Afegides les14 files completesGS23 amb punts/robatoris, doble tancament simultani amb2bots i pagaments unics, aposta humana invalida sense cobrar bots, reinici de seient amagat i regressio amb tots retirats. Models4.5/4.6 contrastats: guardes, ordre, naturals i liquidacio unica. Playwright real amb1 i2bots, aposta11, rondes i P: huma2jugades, bots2/1jugades; reinici conserva2seients i posa comptadors0; 1280x720/390x844 sense overflow ni errors. Captures finals fora del repositori.
+
+Verificacio real: python -m pytest test -q -> 222 passed in 3.43s. git diff --check sense errors.

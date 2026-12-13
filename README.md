@@ -3,7 +3,7 @@
 Aplicació web d'un jugador contra un crupier automàtic, desenvolupada amb
 Spec-Driven Development (SDD). Opció 2: Flask + HTML5 Canvas + JavaScript.
 
-**Estat actual: v2.0 jugable i verificada; increment 3 (bots) pendent.**
+**Estat actual: v3.0 jugable i verificada, amb els tres increments implementats.**
 La checklist i les comprovacions reals de cada tasca es mantenen a TASKS.md.
 
 ## Context per a l'equip

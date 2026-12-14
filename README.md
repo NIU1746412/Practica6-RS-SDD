@@ -47,7 +47,7 @@ treball que no ha fet. Es mantenen pytest, commits per tasca i el contenidor.
 
 Els tres documents SDD estan redactats en català, seguint el precedent de la
 pràctica 5. Cal revisar-los i comprendre'ls entre tots abans de començar.
-Les quantitats, contractes d'API i missatges que no apareixien a la proposta
+Les regles de detall que no apareixien a la proposta
 són decisions de detall d'aquesta especificació, no instruccions del professor.
 
 ## Com començar
@@ -79,8 +79,8 @@ L'URL és [http://localhost:5000](http://localhost:5000).
 ## Verificació i defensa
 
 `python -m pytest test -q` executa les proves de motor i HTTP. Les proves de
-navegador amb Chrome/Playwright extern consten a TASKS.md per a 1280×720 i
-390×844; no requereixen instal·lar Playwright al projecte.
+navegador a 1280×720 i 390×844 són comprovacions separades de pytest;
+no requereixen instal·lar Playwright al projecte.
 
 [DEFENSA.md](DEFENSA.md) inclou el guió de deu minuts i les preguntes de traçabilitat.
 L'estat es conserva en memòria: recarregar conserva la sessió, però reiniciar

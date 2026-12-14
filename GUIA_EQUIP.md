@@ -30,7 +30,7 @@ recoge las comprobaciones previstas para el entorno y la entrega.
 3. Leer entre todos SPECIFICATIONS.md y comprobar que podemos explicar:
    ases, 17 suave, natural, devolución frente a beneficio, carta oculta,
    revisión de estado, historial, reinicio y las políticas de los bots.
-4. Previsualizar los seis bloques Mermaid en GitHub o en VS Code.
+4. Previsualizar los tres bloques Mermaid en GitHub o en VS Code.
 5. Si acordamos un cambio, modificar primero la especificación, actualizar
    tareas y hacer un commit documental. No corregir requisitos para ocultar
    un error del código.
@@ -92,8 +92,6 @@ dependències. Verifica-la, actualitza la checklist i atura't en acabar.
   por doble clic o peticiones de pestañas antiguas.
 - Los botones de fichas +10/+25/+50 y Esborrar editan una propuesta local:
   el servidor cobra una única vez al repartir. Se mantiene el campo numérico.
-- Se incorporaron glosario y modelos de ronda/dominio tras revisar la
-  aportación de un compañero; las decisiones están en REVISION_APORTACION.md.
 - La rama NPC-addition aporta hasta dos bots de servidor que comparten mesa
   y baraja con el humano, con saldo propio y personalidades PRUDENT/AGRESSIU.
   El humano sigue controlando su mano; los bots son otros participantes.
@@ -117,11 +115,11 @@ Todos deben saber localizar qué determina cada comportamiento:
 |---|---|
 | ¿Por qué el crupier no pide con A+6? | RF-08, GS-05 y diagrama de estados |
 | ¿Por qué A+A+9 suma 21? | RF-03 y GS-03 |
-| ¿Cuánto devuelve un natural apostando 11? | Sección 2, RF-18 y GS-12: retorno 27,5, beneficio 16,5 |
+| ¿Cuánto devuelve un natural apostando 11? | RF-18 y GS-12: retorno 27,5, beneficio 16,5 |
 | ¿Por qué no se filtra la carta oculta? | RNF-02, GS-02 y vista pública de API |
-| ¿Por qué un doble clic no cobra dos veces? | RNF-07 y GS-08 |
+| ¿Por qué un doble clic no cobra dos veces? | RNF-07 y GS-30 |
 | ¿Qué se incorporó en cada iteración? | Tabla de versiones, TASKS.md e historial Git |
-| ¿Qué hace que cada bot pida o se plante? | Sección 2.2, RF-33, modelo 4.5 y GS-23 |
+| ¿Qué hace que cada bot pida o se plante? | Sección 3.3, RF-33, modelo 4.2 y GS-23 |
 | ¿Qué ocurre si el humano recibe natural con bots en la mesa? | RF-33/RF-34 y GS-28: ejecución automática sin esperar otro clic |
 
 Los tres incrementos están implementados. Antes de entregar, revisar la

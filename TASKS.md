@@ -87,7 +87,7 @@ Continuacio amb Codex autoritzada per l'equip en esgotar el pla gratuit d'OpenCo
 
 ## Increment 2 - v2.0, saldo i ampliacions
 
-Abans de començar, revisar en equip les seccions 2 i 6 de SPECIFICATIONS.md
+Abans de començar, revisar en equip les seccions 1 i 3.2 de SPECIFICATIONS.md
 i registrar al Git qualsevol canvi acordat. Adaptar els inicis de v1 amb aposta
 vàlida i conservar al Git l'especificació de la primera versió.
 
@@ -159,10 +159,10 @@ vàlida i conservar al Git l'especificació de la primera versió.
 
 ## Increment 3 - v3.0, taula amb jugadors bot
 
-Abans de començar, revisar en equip la secció 2.2, els models 4.5 i 4.6 i la
-secció 11 de SPECIFICATIONS.md, i registrar al Git qualsevol canvi acordat.
+Abans de començar, revisar en equip la secció 3.3 i els models 4.1 a 4.3
+de SPECIFICATIONS.md, i registrar al Git qualsevol canvi acordat.
 Amb 0 bots actius el comportament ha de continuar sent el de v2.0, amb les
-adaptacions de versió de la secció 10. El JSON afegeix `bots: []`: les proves
+adaptacions de versió de la secció 1. El JSON afegeix `bots: []`: les proves
 de resposta completa s'han d'adaptar a aquest camp, sense canviar resultats,
 saldos, cartes ni les regles anteriors.
 
@@ -202,7 +202,7 @@ saldos, cartes ni les regles anteriors.
   i regressió de GS-04 i GS-06 amb 0 bots.
 
 - [x] **3.5 - Liquidació i comptadors dels bots.** Liquidar cada seient una
-  sola vegada amb el retorn brut de la secció 2, naturals inclosos, i
+  sola vegada amb el retorn brut de RF-18, naturals inclosos, i
   actualitzar els seus comptadors. Liquidar tota la taula atòmicament, amb
   imports independents; registrar a l'historial humà els punts finals del
   crupier encara que l'humà s'hagi passat abans dels bots.
@@ -212,7 +212,7 @@ saldos, cartes ni les regles anteriors.
   repetició de tancament, sense transferències ni registres duplicats.
 
 - [x] **3.6 - Endpoint de configuració de taula.** Implementar
-  POST /api/taula amb l'ordre de validació de la secció 8, rebuig 409 fora de
+  POST /api/taula amb validació de petició, revisió i estat; rebuig 409 fora de
   PREPARADA i 400 amb `Configuracio de bots invalida`. Incrementar la revisió
   una sola vegada, també si el nombre no canvia, sense restablir dades.
   Requisits: RF-28, RF-29, RF-30, RNF-03, RNF-07.
@@ -221,7 +221,7 @@ saldos, cartes ni les regles anteriors.
   la doble petició amb la mateixa revisió.
 
 - [x] **3.7 - Vista pública ampliada.** Afegir la llista `bots` ordenada per
-  seient amb els camps de la secció 11.2, buida amb 0 bots, sense enviar mai
+  seient amb les dades de RF-36, buida amb 0 bots, sense enviar mai
   cartes del crupier ocultes ni la baralla pendent.
   Requisits: RF-36 (dades), RNF-02, RNF-03.
   Escenaris: GS-22, GS-25, GS-27, GS-28, GS-29, GS-30.
@@ -246,7 +246,7 @@ saldos, cartes ni les regles anteriors.
 
 - [x] **3.9 - Validació de v3.0.** Executar `python -m pytest test -q`, jugar
   sessions amb 0, 1 i 2 bots incloent naturals, bot retirat, jugador passat amb
-  bot viu i reinici. Verificar els models 4.5 i 4.6 respecte del motor i
+  bot viu i reinici. Verificar els models 4.1 a 4.3 respecte del motor i
   comprovar els resultats. Requisits: RF-01 a RF-38 i RNF-01 a RNF-07
   aplicables. Escenaris: GS-01 a GS-30, amb GS-27 com a regressió obligatòria.
   Dependència: 3.8b. Verificació: suite completa i checklist manual.

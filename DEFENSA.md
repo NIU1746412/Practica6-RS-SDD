@@ -36,13 +36,3 @@ amanar cartas.
 | Donde se guarda la carta oculta? | RNF-02: solo en el servidor; la cookie contiene un identificador opaco y el JSON filtra la mano del crupier. |
 | Por que tres iteraciones? | Dos de la propuesta inicial y una ampliacion posterior del equipo para bots; se registran por separado en TASKS y Git. |
 
-## Herramientas y limites reales
-
-El proyecto se inicio con OpenCode/BigPickle y continuo con Codex cuando el
-equipo agoto el plan gratuito. Explicar esa autoria real; no atribuir todo
-a una sola herramienta ni afirmar una validacion docente que no consta.
-
-Las pruebas pytest verifican motor y API. El Canvas y los flujos de navegador
-se comprobaron con Chrome a dos tamanos, segun TASKS.md; no son pruebas
-pytest del navegador. La sesion se pierde al reiniciar el servidor y no hay
-persistencia en disco ni dinero real, conforme al alcance.

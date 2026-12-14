@@ -11,7 +11,7 @@ miembro debe poder relacionar una decision con el requisito y la prueba.
 | Tiempo | Demostracion |
 |---|---|
 | 0-1 min | Blackjack web, un humano contra el crupier y hasta dos bots. Flask decide; Canvas dibuja. Fichas virtuales y estado en memoria. |
-| 1-3 min | SPECIFICATIONS: historia, requisito SOPHIST y escenario Gherkin relacionados. Modelos 4.1/4.2 para crupier/resolucion y 4.5/4.6 para bots. TASKS muestra dependencias y evidencias. |
+| 1-3 min | SPECIFICATIONS: historia, requisito SOPHIST y escenario Gherkin relacionados. Modelos 4.1/4.2 para crupier/resolucion y 4.5/4.6 para bots. TASKS muestra progreso, dependencias y trazabilidad. |
 | 3-6 min | Sin bots: borrar apuesta, dos fichas25, repartir, carta oculta, pedir/plantarse, saldo y resultado. Nueva ronda y activar2bots; observar personalidades y apuestas distintas. Mostrar historial y cancelar/confirmar reinicio. |
 | 6-8 min | `python -m pytest test -q`. Mostrar `test/test_crupier_taula.py` para naturales y `test/test_validacio_v3.py` para concurrencia y reinicio oculto. |
 | 8-10 min | `git log --oneline`: commits por tarea y tres incrementos. Explicar ampliaciones, decisiones de detalle y limites. Responder preguntas. |

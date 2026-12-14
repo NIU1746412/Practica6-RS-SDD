@@ -32,7 +32,7 @@
 5. Executar increments 1, 2 i 3 en ordre; no anticipar funcions de versions posteriors.
 6. Verificar requisits i escenaris associats, més les regressions aplicables.
 7. Les proves han d'emprar baralles i sessions controlades, sense alterar dades reals.
-8. Registrar comandes i resultats reals a TASKS.md; distingir pytest de comprovació manual.
+8. Distingir les proves pytest de les comprovacions manuals; no cal registrar-ne les sortides a TASKS.md.
 9. Marcar [x] només després d'implementar i verificar; si no, conservar [/] i explicar el bloqueig.
 10. Registrar un commit i push per tasca verificada, amb missatge descriptiu sense prefix. L'equip autoritza continuar amb la següent tasca; aturar-se si hi ha un bloqueig real.
 

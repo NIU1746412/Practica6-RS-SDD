@@ -20,8 +20,8 @@ que el profesor haya validado expresamente el cambio de herramienta.
 
 La configuración procede del ZIP docente de opción 2, con puerto 5000.
 Actualmente instala las dependencias Python; se ha retirado la instalación
-automática de OpenCode al continuar con Codex. Las evidencias de instalación
-y ejecución están registradas en F.1 de TASKS.md.
+automática de OpenCode al continuar con Codex. La tarea F.1 de TASKS.md
+recoge las comprobaciones previstas para el entorno y la entrega.
 
 ## Primer día
 
@@ -48,7 +48,7 @@ No ejecutar pull con cambios locales sin resolver. Si los hay, guardarlos
 en un commit de trabajo o coordinar con el compañero antes de integrar.
 
 Después de generar una tarea: inspeccionar `git diff`, ejecutar las pruebas
-que correspondan y registrar resultados en TASKS.md. Cuando exista la suite:
+que correspondan y marcar la tarea verificada en TASKS.md. Cuando exista la suite:
 
 ```bash
 python -m pytest test -q
@@ -74,7 +74,7 @@ Prompt para continuar después de revisar y registrar una tarea:
 ```text
 He revisat la tasca anterior. Llegeix de nou AGENTS.md, SPECIFICATIONS.md
 i TASKS.md. Executa únicament la següent tasca pendent, respectant les
-dependències. Verifica-la, registra les evidències i atura't en acabar.
+dependències. Verifica-la, actualitza la checklist i atura't en acabar.
 ```
 
 ## Decisiones que hemos concretado

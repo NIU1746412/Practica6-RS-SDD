@@ -16,8 +16,8 @@ divisió de parelles, doble aposta ni assegurança.
 
 Els identificadors de requisits i escenaris són estables. v2.0 amplia v1.0
 i v3.0 incorpora bots després de validar v2.0. No s'anticipen funcionalitats
-d'increments posteriors. Cada commit de
-tasca i les evidències a TASKS.md registren l'evolució real.
+d'increments posteriors. Els commits per tasca registren l'evolució real
+i TASKS.md recull el progrés, les dependències i la traçabilitat.
 
 ## 2. Decisions de detall
 
@@ -555,7 +555,7 @@ imports ni cartes de la vista pública com a autoritat.
 Les baralles indicades són dades injectades a les proves del servidor.
 La notació de mans mostra valors; cada cas utilitza pals que eviten duplicats.
 Cada fila d'un esquema s'executa amb una sessió nova. Les comprovacions
-de la UI són manuals i es registren a TASKS.md; pytest cobreix motor i HTTP.
+de la UI són manuals; pytest cobreix motor i HTTP.
 
 ### GS-01: Taula inicial (RF-01, RNF-01, RNF-06)
 ```gherkin
